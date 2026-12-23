@@ -29,7 +29,7 @@ function join() {
     tabindex="-1">
     <SketchFrame :radius="22" :strokeWidth="3" class="w-full max-w-md p-6 sm:p-8 flex flex-col items-center gap-4">
       <UIcon name="i-lucide-search-x" class="size-12 text-warning" />
-      <h1 class="font-display font-extrabold text-2xl text-center">
+      <h1 class="font-display font-bold text-2xl text-center">
         {{ $t('join.invalidTitle') }}
       </h1>
       <p class="text-muted text-center">
@@ -48,7 +48,7 @@ function join() {
       <SketchFrame
         id="content" :radius="22" :strokeWidth="3" class="w-full p-6 sm:p-8 flex flex-col gap-6" tabindex="-1">
         <div class="flex flex-col gap-1">
-          <h1 class="font-display font-extrabold text-3xl">
+          <h1 class="font-display font-bold text-2xl">
             {{ $t('join.title') }}
           </h1>
           <i18n-t keypath="join.room" tag="p" class="text-muted">

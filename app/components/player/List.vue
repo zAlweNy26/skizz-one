@@ -68,9 +68,9 @@ const rows = computed(() => props.players.map(player => ({
       <li v-for="(row, index) in rows" :key="row.player.id" class="flex items-center gap-2">
         <SketchFrame
           :fill="row.fill" :strokeWidth="2" :roughness="1"
-          class="flex-1 min-w-0 flex items-center gap-3 py-2.5 ps-3 pe-4 transition-opacity"
+          class="flex-1 min-w-0 flex items-center gap-3 py-2 ps-3 pe-4 transition-opacity"
           :class="{ 'opacity-55': row.faded, 'text-(--ink-fixed)': row.status }">
-          <span class="font-display font-extrabold text-lg w-5 text-center tabular-nums">
+          <span class="font-display font-bold text-lg w-5 text-center tabular-nums">
             {{ index + 1 }}
           </span>
           <span class="relative shrink-0">
@@ -80,13 +80,12 @@ const rows = computed(() => props.players.map(player => ({
             <UTooltip v-if="row.isLeader" :text="$t('players.leader')">
               <span class="absolute -top-4 -start-2 -rotate-20" role="img" :aria-label="$t('players.leader')">
                 <SketchFrame
-                  shape="crown" fill="var(--color-tangerine-400)" stroke="var(--ink-fixed)"
-                  :strokeWidth="2" :roughness="0.9" class="pop-in w-7 h-5" />
+                  shape="crown" :strokeWidth="2" :roughness="0.9" class="pop-in w-7 h-5" />
               </span>
             </UTooltip>
           </span>
-          <div class="min-w-0 grow flex flex-col gap-0.5">
-            <p class="text-sm font-semibold truncate leading-tight">
+          <div class="min-w-0 grow flex flex-col gap-1">
+            <p class="font-semibold truncate leading-tight">
               <span
                 class="me-1" :class="row.status ? 'name-ink-fixed' : 'name-ink'"
                 :style="{ '--name': row.player.color }">
@@ -95,7 +94,7 @@ const rows = computed(() => props.players.map(player => ({
               <UBadge
                 v-if="row.isYou" size="sm" class="font-display align-middle" :label="$t('players.you')" />
             </p>
-            <p class="text-xs font-medium tabular-nums">
+            <p class="text-sm font-semibold tabular-nums">
               {{ $t('players.points', row.player.points) }}
             </p>
           </div>

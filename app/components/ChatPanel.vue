@@ -51,7 +51,9 @@ function senderClass(entry: ChatEntry & { system: false }) {
 
 function rowClass(entry: ChatEntry) {
   if (!entry.system && entry.private) return 'bg-success/10'
-  return entry.id % 2 ? 'bg-elevated' : ''
+  return entry.id % 2
+    ? 'bg-elevated'
+    : ''
 }
 
 const log = useTemplateRef<HTMLElement>('log')
@@ -84,9 +86,9 @@ function submit() {
       :icon="channelIcon"
       @keyup.enter="submit" />
     <div
-      ref="log" class="overflow-y-auto overscroll-contain grow min-h-0 text-sm pe-1"
+      ref="log" class="overflow-y-auto overscroll-contain grow min-h-0 pe-1"
       role="log">
-      <div class="flex flex-col-reverse gap-0.5 lg:flex-col">
+      <div class="flex flex-col-reverse gap-1 lg:flex-col">
         <div
           v-for="entry in entries" :key="entry.id" v-memo="[locale]"
           class="flex items-start gap-2 px-2 py-1 rounded-sketch" :class="rowClass(entry)">

@@ -30,7 +30,7 @@ const lists = computed(() => [
       v-for="list in lists" :key="list.key" class="flex flex-col gap-3"
       :aria-labelledby="`words-${list.key}`">
       <div class="flex flex-col">
-        <h2 :id="`words-${list.key}`" class="font-display font-bold text-xl flex items-center gap-2">
+        <h2 :id="`words-${list.key}`" class="font-display font-bold text-2xl flex items-center gap-2">
           <UIcon :name="list.icon" class="size-5" />
           {{ $t(`stats.${list.key}`) }}
         </h2>
@@ -43,7 +43,7 @@ const lists = computed(() => [
       </p>
       <ol v-else class="flex flex-col gap-2">
         <li v-for="word in list.words" :key="word.id" class="flex items-center gap-3">
-          <span class="font-display font-bold text-lg grow truncate">{{ word.word }}</span>
+          <span class="font-display font-bold text-base grow truncate">{{ word.word }}</span>
           <UBadge color="neutral" variant="soft" :label="word.language" />
           <span class="w-12 text-end font-semibold tabular-nums">{{ word.share }}</span>
         </li>

@@ -2,16 +2,43 @@ import type { Point } from 'drauu'
 import { DrawModel } from 'drauu'
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '#shared/utils/protocol'
 
-/** A standalone SVG document for the canvas's inner markup, on white paper. */
+/** The canvas colour on screen, `--color-mulberry-200`, as every SVG viewer can read it. */
+export const CANVAS_PAPER = '#ece1e2'
+
+/**
+ * An SVG filter, `#white-outline`, that puts an ink line under everything white, which hardly shows on the canvas
+ * colour. It works on the picture, so the strokes that are drawn, sent and saved stay as they are.
+ */
+export function whiteOutline(radius: number) {
+  return '<filter id="white-outline" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+    // Ink (#34181a) where a pixel is pure white, nothing elsewhere.
+    + '<feColorMatrix values="0 0 0 0 .204 0 0 0 0 .094 0 0 0 0 .102 10 10 10 1 -30"/>'
+    + `<feMorphology operator="dilate" radius="${radius}"/>`
+    + '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+}
+
+/** A standalone SVG document for the canvas's inner markup, looking as it does on screen. */
 export function drawingSvg(inner: string) {
+  // The empty rect makes the filter cover the whole canvas, not just the box around the strokes.
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}" `
-    + `width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}"><rect width="100%" height="100%" fill="#fff"/>${inner}</svg>`
+    + `width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}">${whiteOutline(4)}`
+    + `<rect width="100%" height="100%" fill="${CANVAS_PAPER}"/>`
+    + `<g filter="url(#white-outline)"><rect width="100%" height="100%" fill="none"/>${inner}</g></svg>`
 }
 
 /** A file name for a drawing, e.g. `skizzone-ice-cream.svg`. */
 export function drawingFileName(word: string) {
   const slug = word.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
   return `skizzone-${slug.replace(/^-|-$/g, '') || 'drawing'}.svg`
+}
+
+/** Black or white, whichever reads better on a `#rrggbb` colour. */
+export function readableOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#FFFFFF'
 }
 
 /** A stroke point as a watcher replays it: position plus the drawer's clock. */

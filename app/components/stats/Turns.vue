@@ -24,7 +24,7 @@ const rows = computed(() => TURN_ENDS.map((reason) => {
 
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="turn-ends">
-    <h2 id="turn-ends" class="font-display font-bold text-xl">
+    <h2 id="turn-ends" class="font-display font-bold text-2xl">
       {{ $t('stats.turnsTitle', { n: stats.totalTurns }) }}
     </h2>
     <ul class="flex flex-col gap-3">

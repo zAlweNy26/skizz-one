@@ -24,7 +24,10 @@ vi.mock('partysocket', () => ({
     }
 
     addEventListener(type: string, listener: (event: object) => void) {
-      this.#listeners.set(type, [...(this.#listeners.get(type) ?? []), listener])
+      this.#listeners.set(type, [
+        ...(this.#listeners.get(type) ?? []),
+        listener,
+      ])
     }
 
     emit(type: string, event: object) {
@@ -55,7 +58,9 @@ async function setup() {
   }))
   mounted.push(wrapper)
   const socket = sockets.at(-1)!
-  const receive = (msg: ServerMessage) => socket.emit('message', { data: JSON.stringify(msg) })
+  const receive = (msg: ServerMessage) => socket.emit('message', {
+    data: JSON.stringify(msg),
+  })
   return { game, socket, receive }
 }
 
@@ -102,18 +107,36 @@ describe('useGameSocket', () => {
     const { socket } = await setup()
     expect(socket.options).toMatchObject({ party: 'game-room', room: 'abcd1234abcd' })
     const query = socket.options.query()
-    expect(query).toMatchObject({ v: String(PROTOCOL_VERSION), name: 'Alice' })
+    expect(query).toMatchObject({
+      v: String(PROTOCOL_VERSION),
+      name: 'Alice',
+    })
     expect(query).not.toHaveProperty('token')
-    expect(socket.options.protocols()).toEqual([SOCKET_PROTOCOL, expect.stringMatching(/^[0-9a-f-]{36}$/)])
+    expect(socket.options.protocols()).toEqual([
+      SOCKET_PROTOCOL,
+      expect.stringMatching(/^[0-9a-f-]{36}$/),
+    ])
   })
 
   it('takes the welcome, then follows the room', async () => {
     const { game, receive } = await setup()
-    receive({ t: 'welcome', you: 'me', state: roomState({ hostId: 'me' }) })
+    receive({
+      t: 'welcome',
+      you: 'me',
+      state: roomState({ hostId: 'me' }),
+    })
     expect(game.you.value).toBe('me')
     expect(game.isHost.value).toBe(true)
 
-    receive({ t: 'state', state: roomState({ phase: 'drawing', drawerId: 'me', hint: '___', endsAt: 5 }) })
+    receive({
+      t: 'state',
+      state: roomState({
+        phase: 'drawing',
+        drawerId: 'me',
+        hint: '___',
+        endsAt: 5,
+      }),
+    })
     expect(game.isDrawer.value).toBe(true)
     expect(game.hint.value).toBe('___')
     expect(game.endsAt.value).toBe(5)
@@ -122,59 +145,142 @@ describe('useGameSocket', () => {
   it('learns how far this device\'s clock is from the room\'s', async () => {
     const { game, receive } = await setup()
     const sent = Date.now()
-    receive({ t: 'welcome', you: 'me', state: roomState({ now: sent + 20_000 }) })
+    receive({
+      t: 'welcome',
+      you: 'me',
+      state: roomState({ now: sent + 20_000 }),
+    })
     expect(game.clockOffset.value).toBeGreaterThan(19_000)
     expect(game.clockOffset.value).toBeLessThanOrEqual(20_000)
 
     const offset = game.clockOffset.value
-    receive({ t: 'state', state: roomState() })
+    receive({
+      t: 'state',
+      state: roomState(),
+    })
     expect(game.clockOffset.value).toBe(offset)
   })
 
   it('keeps the word for the drawer only until the turn ends', async () => {
     const { game, receive } = await setup()
-    receive({ t: 'turn', drawerId: 'me', round: 1, endsAt: 9, hint: '___', word: 'cat' })
+    receive({
+      t: 'turn',
+      drawerId: 'me',
+      round: 1,
+      endsAt: 9,
+      hint: '___',
+      word: 'cat',
+    })
     expect(game.word.value).toBe('cat')
 
-    receive({ t: 'roundEnd', word: 'cat', state: roomState({ phase: 'intermission' }) })
+    receive({
+      t: 'roundEnd',
+      word: 'cat',
+      state: roomState({ phase: 'intermission' }),
+    })
     expect(game.word.value).toBeNull()
     expect(game.hint.value).toBe('cat')
-    expect(game.chat.value.at(-1)).toMatchObject({ level: 'info', key: 'wordWas', params: { word: 'cat' } })
+    expect(game.chat.value.at(-1)).toMatchObject({
+      level: 'info',
+      key: 'wordWas',
+      params: { word: 'cat' },
+    })
   })
 
   it('forgets the last turn\'s word when it rejoins a later one', async () => {
     const { game, receive } = await setup()
-    receive({ t: 'turn', drawerId: 'me', round: 1, endsAt: 9, hint: '___', word: 'cat' })
-    receive({ t: 'welcome', you: 'me', state: roomState({ phase: 'drawing', drawerId: 'bob', hint: '____' }) })
+    receive({
+      t: 'turn',
+      drawerId: 'me',
+      round: 1,
+      endsAt: 9,
+      hint: '___',
+      word: 'cat',
+    })
+    receive({
+      t: 'welcome',
+      you: 'me',
+      state: roomState({ phase: 'drawing', drawerId: 'bob', hint: '____' }),
+    })
     expect(game.word.value).toBeNull()
     expect(game.hint.value).toBe('____')
   })
 
   it('collects chat lines, announcements, choices and custom words', async () => {
     const { game, receive } = await setup()
-    receive({ t: 'chat', sender: 'Bob', color: '#1f8f95', text: 'hi' })
-    receive({ t: 'chat', sender: 'Bob', color: '#1f8f95', text: 'psst', private: true })
-    receive({ t: 'log', level: 'success', key: 'guessed', params: { name: 'Bob' } })
-    receive({ t: 'choices', words: ['a', 'b', 'c'], canReroll: true })
-    receive({ t: 'customWords', words: ['zeppelin'] })
+    receive({
+      t: 'chat',
+      sender: 'Bob',
+      color: '#1f8f95',
+      text: 'hi',
+    })
+    receive({
+      t: 'chat',
+      sender: 'Bob',
+      color: '#1f8f95',
+      text: 'psst',
+      private: true,
+    })
+    receive({
+      t: 'log',
+      level: 'success',
+      key: 'guessed',
+      params: { name: 'Bob' },
+    })
+    receive({
+      t: 'choices',
+      words: ['a', 'b', 'c'],
+      canReroll: true,
+    })
+    receive({
+      t: 'customWords',
+      words: ['zeppelin'],
+    })
 
     expect(game.chat.value).toEqual([
-      { id: 0, system: false, sender: 'Bob', color: '#1f8f95', text: 'hi', private: false },
-      { id: 1, system: false, sender: 'Bob', color: '#1f8f95', text: 'psst', private: true },
-      { id: 2, system: true, level: 'success', key: 'guessed', params: { name: 'Bob' } },
+      {
+        id: 0,
+        system: false,
+        sender: 'Bob',
+        color: '#1f8f95',
+        text: 'hi',
+        private: false,
+      },
+      {
+        id: 1,
+        system: false,
+        sender: 'Bob',
+        color: '#1f8f95',
+        text: 'psst',
+        private: true,
+      },
+      {
+        id: 2,
+        system: true,
+        level: 'success',
+        key: 'guessed',
+        params: { name: 'Bob' },
+      },
     ])
     expect(game.choices.value).toEqual(['a', 'b', 'c'])
     expect(game.canReroll.value).toBe(true)
     expect(game.customWords.value).toEqual(['zeppelin'])
   })
 
-  it('keeps only the latest 200 chat lines', async () => {
+  it('keeps only the latest 500 chat lines', async () => {
     const { game, receive } = await setup()
-    for (let i = 0; i < 205; i++) receive({ t: 'chat', sender: 'Bob', color: '#1f8f95', text: String(i) })
+    for (let i = 0; i < 505; i++) {
+      receive({
+        t: 'chat',
+        sender: 'Bob',
+        color: '#1f8f95',
+        text: String(i),
+      })
+    }
 
-    expect(game.chat.value).toHaveLength(200)
+    expect(game.chat.value).toHaveLength(500)
     expect(game.chat.value.at(0)).toMatchObject({ id: 5, text: '5' })
-    expect(game.chat.value.at(-1)).toMatchObject({ id: 204, text: '204' })
+    expect(game.chat.value.at(-1)).toMatchObject({ id: 504, text: '504' })
   })
 
   it('hands every message to its listeners and ignores frames it can\'t read', async () => {
@@ -191,7 +297,9 @@ describe('useGameSocket', () => {
     game.send({ t: 'guess', text: 'cat' })
     socket.readyState = 3
     game.send({ t: 'guess', text: 'dog' })
-    expect(socket.sent).toEqual([JSON.stringify({ t: 'guess', text: 'cat' })])
+    expect(socket.sent).toEqual([
+      JSON.stringify({ t: 'guess', text: 'cat' }),
+    ])
   })
 
   it.each([

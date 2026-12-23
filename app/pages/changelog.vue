@@ -17,7 +17,7 @@ const { data: versions } = await useAsyncData(
 <template>
   <PaperPage wide :title="$t('changelog.title')" :description="$t('changelog.description')">
     <header class="w-full max-w-2xl mx-auto flex flex-col gap-1">
-      <h1 class="font-display font-extrabold text-3xl">
+      <h1 class="font-display font-bold text-2xl">
         {{ $t('changelog.title') }}
       </h1>
       <p class="text-muted">

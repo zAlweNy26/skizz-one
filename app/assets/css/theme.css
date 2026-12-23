@@ -14,6 +14,8 @@
 
   --tracking-word: 0.25em;
 
+  --radius-canvas: 10px;
+
   --container-room: 96rem;
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -86,8 +88,8 @@
 /* Fits the room's height, leaving 21.5rem for the toolbar, two gaps and a 17rem side column. */
 @utility canvas-landscape {
   width: min(
-    calc((100dvh - max(0.5rem, env(safe-area-inset-top)) - max(0.5rem, env(safe-area-inset-bottom)) - 0.75rem) * 4 / 3
-      + 0.75rem),
+    calc((100dvh - max(0.5rem, env(safe-area-inset-top)) - max(0.5rem, env(safe-area-inset-bottom)) - 1rem) * 4 / 3
+      + 1rem),
     calc(100vw - max(1.25rem, env(safe-area-inset-left)) - max(1.25rem, env(safe-area-inset-right)) - 21.5rem)
   );
 }
@@ -210,7 +212,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-primary rounded-md;
+  @apply bg-primary rounded-sketch;
 }
 
 ::selection {

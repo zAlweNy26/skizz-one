@@ -4,6 +4,7 @@ import { useSchemaOrg } from '#imports'
 import { isRoomCode, ROOM_CODE_LENGTH } from '#shared/utils/protocol'
 
 const { t } = useI18n()
+const { version } = useRuntimeConfig().public
 const nickname = useNickname()
 const joinedRooms = useJoinedRooms()
 
@@ -93,7 +94,7 @@ useSchemaOrg([
     </div>
 
     <div id="content" class="grow grid place-items-center px-4 pt-20 pb-8" tabindex="-1">
-      <div class="w-full max-w-md flex flex-col items-center gap-10">
+      <div class="w-full max-w-md flex flex-col items-center gap-8">
         <header class="flex flex-col items-center gap-4 text-center">
           <SketchFrame
             shape="underline" fill="none" stroke="var(--color-tangerine-400)" :strokeWidth="6" :roughness="1.6"
@@ -143,7 +144,7 @@ useSchemaOrg([
         center: 'on-stage flex-col gap-2 text-center text-muted',
       }">
       <template #left>
-        <i18n-t keypath="home.copyright" tag="p" class="font-display font-semibold text-(--on-stage)">
+        <i18n-t keypath="home.copyright" tag="p" class="font-display font-semibold text-lg text-(--on-stage)">
           <template #year>
             {{ new Date().getFullYear() }}
           </template>
@@ -155,9 +156,12 @@ useSchemaOrg([
         </i18n-t>
       </template>
 
-      <UNavigationMenu :items="footerLinks" color="neutral" variant="link" />
-      <p class="max-w-xl text-xs text-balance">
+      <UNavigationMenu :items="footerLinks" color="neutral" variant="link" :ui="{ link: 'font-semibold' }" />
+      <p class="max-w-xl text-sm text-balance">
         {{ $t('home.disclaimer') }}
+      </p>
+      <p class="font-display font-semibold text-sm">
+        v{{ version }}
       </p>
 
       <template #right>

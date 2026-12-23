@@ -132,7 +132,7 @@ for the action that matters.
 
 ### Secondary
 - **Tangerine Marker** (oklch(0.78 0.16 60)): Nuxt UI's `secondary`. Solid call-to-action buttons only (Create a room, Start game, Join when invited), always with mulberry-ink text (7.8:1). It's never used as text: it fails on paper.
-- **Tangerine Note** (oklch(0.89 0.09 65)): a soft sticky-note fill for the current drawer's row, the avatar ring and the lobby icon.
+- **Tangerine Note** (oklch(0.89 0.09 65)): a soft sticky-note fill for the current drawer's row and strip badge, the word choices, the avatar ring and the lobby icon.
 
 ### Tertiary
 - **Mint Guessed** (oklch(0.508 0.118 165.6)): `success`. Private chat, the "guessed" row tint (mixed 55% into paper), and confirmation messages. It's always paired with a lock or check icon.
@@ -212,7 +212,7 @@ The size scale is retuned so the sizes the room needs exist:
 
 When a control changes size at `lg`, switch the prop with `useIsDesktop()` (`:size="isDesktop ? 'lg' : 'sm'"`)
 rather than with `lg:` size classes. `UIcon` has no size or colour prop, so it keeps `size-*` and `text-*`
-classes. The colour swatches are the one data-coloured exception: their fill is the brush colour, set inline.
+classes. The colour swatches are the one data-coloured exception: their fill is the brush colour, set inline, with a black or white check that keeps 4.5:1 on it.
 
 **The One Theme Rule.** If a component needs a size, colour or variant the theme doesn't have, change the theme in
 `app.config.ts` for every instance, not the instance.

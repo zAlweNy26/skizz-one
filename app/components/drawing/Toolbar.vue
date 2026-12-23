@@ -15,20 +15,23 @@ defineEmits<{ selectMode: [mode: ToolMode], clear: [] }>()
 
 const brush = defineModel<Brush>('brush', { required: true })
 const confirmingClear = defineModel<boolean>('confirmingClear', { required: true })
+
+/** The swatch's own colour, with its check showing only while it's picked. */
+function swatchStyle(color: string) {
+  return { backgroundColor: color, color: brush.value.color === color ? readableOn(color) : 'transparent' }
+}
 </script>
 
 <template>
   <SketchFrame
     :radius="16" :strokeWidth="2.5" data-drawing-area
-    class="flex flex-wrap items-center justify-between gap-2 p-1.5 lg:gap-4 lg:p-3
+    class="flex flex-wrap items-center justify-between gap-2 p-1 lg:gap-4 lg:p-3
       phone-landscape:flex-col phone-landscape:flex-nowrap phone-landscape:gap-1">
     <div class="max-lg:hidden grid gap-1" :class="limited ? 'grid-flow-col' : 'grid-cols-13'">
       <UButton
         v-for="(color, index) in colors" :key="index" color="neutral" variant="outline"
         :active="brush.color === color" activeVariant="solid" size="xs" square icon="i-lucide-check"
-        class="rounded-full"
-        :ui="{ leadingIcon: brush.color === color ? 'text-white mix-blend-difference' : 'invisible' }"
-        :style="{ backgroundColor: color }" :aria-label="$t('canvas.color', { color })"
+        class="rounded-full" :style="swatchStyle(color)" :aria-label="$t('canvas.color', { color })"
         :aria-pressed="brush.color === color" @click="brush.color = color" />
     </div>
     <div class="max-lg:hidden">
@@ -57,16 +60,14 @@ const confirmingClear = defineModel<boolean>('confirmingClear', { required: true
           <UButton
             v-for="(color, index) in colors" :key="index" color="neutral" variant="outline"
             :active="brush.color === color" activeVariant="solid" size="lg" square icon="i-lucide-check"
-            class="rounded-full"
-            :ui="{ leadingIcon: brush.color === color ? 'text-white mix-blend-difference' : 'invisible' }"
-            :style="{ backgroundColor: color }" :aria-label="$t('canvas.color', { color })"
+            class="rounded-full" :style="swatchStyle(color)" :aria-label="$t('canvas.color', { color })"
             :aria-pressed="brush.color === color" @click="brush.color = color" />
         </div>
         <USlider v-model="brush.size" size="lg" :min="8" :max="48" :aria-label="$t('canvas.brushSize')" />
       </template>
     </UDrawer>
 
-    <div class="flex gap-1.5 lg:gap-2 phone-landscape:flex-col phone-landscape:gap-1">
+    <div class="flex gap-1 lg:gap-2 phone-landscape:flex-col phone-landscape:gap-1">
       <UTooltip v-for="tool in modes" :key="tool.key" :text="$t(tool.label)" :kbds="[tool.key]">
         <UButton
           size="lg" color="neutral" variant="soft" :active="brush.mode === tool.mode"
@@ -79,7 +80,7 @@ const confirmingClear = defineModel<boolean>('confirmingClear', { required: true
         </UButton>
       </UTooltip>
     </div>
-    <div v-if="actions.length" class="flex gap-1.5 lg:gap-2 phone-landscape:flex-col phone-landscape:gap-1">
+    <div v-if="actions.length" class="flex gap-1 lg:gap-2 phone-landscape:flex-col phone-landscape:gap-1">
       <UTooltip v-for="tool in actions" :key="tool.key" :text="$t(tool.label)" :kbds="[tool.key]">
         <UButton
           size="lg" variant="soft" :color="tool.color" class="relative" square :icon="tool.icon"

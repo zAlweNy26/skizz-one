@@ -8,7 +8,7 @@ const show = useTimeout(300)
       <SketchFrame
         v-if="show" :radius="22" :strokeWidth="3" class="pop-in p-6 flex flex-col items-center gap-4">
         <img src="/favicon.svg" alt="" class="size-14 -rotate-6 motion-safe:animate-bounce">
-        <p class="font-display font-bold text-lg text-center">
+        <p class="font-display font-bold text-2xl text-center">
           {{ $t('join.loading') }}
         </p>
       </SketchFrame>

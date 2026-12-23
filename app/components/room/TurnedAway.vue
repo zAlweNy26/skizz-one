@@ -15,9 +15,9 @@ async function reloadApp() {
   <main id="content" class="min-h-dvh grid place-items-center px-4 py-8" tabindex="-1">
     <SketchFrame :radius="22" :strokeWidth="3" class="w-full max-w-md p-6 sm:p-8 flex flex-col items-center gap-4">
       <UIcon v-if="reason === 'kicked'" name="i-lucide-user-x" class="size-12 text-error" />
-      <UIcon v-else-if="reason === 'outdated'" name="i-lucide-sparkles" class="size-12 text-secondary" />
+      <UIcon v-else-if="reason === 'outdated'" name="i-lucide-sparkles" class="size-12 text-primary" />
       <UIcon v-else name="i-lucide-users" class="size-12 text-warning" />
-      <h1 class="font-display font-extrabold text-2xl text-center">
+      <h1 class="font-display font-bold text-2xl text-center">
         {{ $t(`${reason}.title`) }}
       </h1>
       <p class="text-muted text-center">

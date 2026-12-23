@@ -31,6 +31,8 @@ const pauseIcon = computed(() => votedPause.value ? 'i-lucide-hand' : paused.val
 
 const roundArgs = computed(() => ({ round: props.state?.round || 0, total: props.state?.totalRounds || 3 }))
 
+const { version } = useRuntimeConfig().public
+
 function togglePause() {
   emit('pause', !votedPause.value)
 }
@@ -85,9 +87,12 @@ const menuItems = computed(() => [
     <ULink to="/" raw class="press shrink-0 inline-flex items-center min-h-11 -rotate-6 rounded-sketch">
       <img src="/favicon.svg" alt="SkizzOne" class="size-11 lg:size-12">
     </ULink>
-    <p class="font-display font-bold text-lg text-(--on-stage)">
+    <p class="font-display font-bold text-2xl text-(--on-stage)">
       <span class="lg:hidden">{{ $t('header.roundShort', roundArgs) }}</span>
       <span class="max-lg:hidden">{{ $t('header.round', roundArgs) }}</span>
+    </p>
+    <p class="font-display font-semibold text-sm text-(--on-stage)">
+      v{{ version }}
     </p>
 
     <div class="ms-auto flex items-center gap-2">

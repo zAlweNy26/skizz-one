@@ -19,7 +19,7 @@ type ChatLine
 export type ChatEntry = ChatLine & { id: number }
 
 /** Latest chat lines kept; older ones drop off the top. */
-const MAX_CHAT_LINES = 200
+const MAX_CHAT_LINES = 500
 
 const PING_INTERVAL_MS = 25_000
 

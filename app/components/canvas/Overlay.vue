@@ -50,10 +50,10 @@ const winnerTitle = computed(() => {
   </div>
   <div
     v-else-if="phase === 'finished'"
-    class="absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-1.5 p-2 overflow-y-auto
+    class="absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-2 p-2 overflow-y-auto
       bg-default/90 -outline-offset-4 lg:gap-5 lg:p-3"
     role="region" :aria-label="$t('finished.results')" tabindex="0">
-    <p class="pop-in font-bouncy font-bold text-xl text-center lg:text-4xl">
+    <p class="pop-in font-bouncy font-bold text-2xl leading-tight text-center">
       {{ winnerTitle }}
     </p>
     <CanvasPodium :players="players" :you="you" />

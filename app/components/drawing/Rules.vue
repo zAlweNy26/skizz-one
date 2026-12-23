@@ -22,7 +22,7 @@ const labels = computed(() => [
 <template>
   <UTooltip v-if="labels.length" :text="labels.join(' · ')">
     <SketchFrame
-      :radius="12" :strokeWidth="2.5" class="pop-in flex items-center gap-2 shrink-0 px-2.5 py-1.5 lg:px-3 lg:py-2"
+      :strokeWidth="2.5" class="pop-in flex items-center gap-2 shrink-0 px-2 py-2 lg:px-3"
       role="img" :aria-label="labels.join(', ')">
       <span v-for="rule in banned" :key="rule.icon" class="relative grid place-content-center">
         <UIcon :name="rule.icon" class="size-5" />

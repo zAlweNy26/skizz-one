@@ -50,13 +50,13 @@ const summary = computed(() => {
       <UIcon name="i-lucide-users" class="size-7" />
     </SketchFrame>
     <div class="grow basis-64">
-      <h2 class="font-display font-bold text-xl lg:text-2xl">
+      <h2 class="font-display font-bold text-2xl">
         {{ state.phase === 'finished' ? $t('finished.title') : $t('lobby.title') }}
       </h2>
       <p class="text-muted">
         {{ isHost ? $t('lobby.host') : $t('lobby.guest') }}
       </p>
-      <ul class="mt-2 flex flex-wrap gap-1.5" :aria-label="$t('settings.title')">
+      <ul class="mt-2 flex flex-wrap gap-2" :aria-label="$t('settings.title')">
         <li v-for="item in summary" :key="item.icon">
           <UBadge color="neutral" variant="soft" size="lg" :icon="item.icon" :label="item.label" />
         </li>

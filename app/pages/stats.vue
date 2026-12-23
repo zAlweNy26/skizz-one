@@ -22,7 +22,7 @@ const notice = computed(() => {
   <PaperPage wide :title="$t('stats.title')" :description="$t('stats.description')">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div class="flex flex-col gap-1">
-        <h1 class="font-display font-extrabold text-3xl">
+        <h1 class="font-display font-bold text-2xl">
           {{ $t('stats.title') }}
         </h1>
         <p class="text-muted">

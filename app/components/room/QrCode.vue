@@ -16,9 +16,9 @@ const qr = computed(() =>
       <figure class="flex flex-col items-center gap-3">
         <img
           :src="qr" :alt="$t('qr.alt', { code })" width="512" height="512"
-          class="w-full max-w-3xs aspect-square rounded-lg">
+          class="w-full max-w-3xs aspect-square rounded-canvas">
         <figcaption class="flex flex-col items-center gap-1 text-center">
-          <span class="font-display font-bold text-3xl tracking-widest">{{ code }}</span>
+          <span class="font-mono font-bold text-3xl tracking-widest">{{ code }}</span>
           <span class="text-muted break-all">{{ url }}</span>
         </figcaption>
       </figure>

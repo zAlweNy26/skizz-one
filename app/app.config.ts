@@ -134,7 +134,7 @@ export default defineAppConfig({
           '3xl': 'h-4 min-w-4 text-xs',
         },
         color: {
-          secondary: 'text-(--ink-fixed)',
+          secondary: 'bg-secondary-200 text-(--ink-fixed)',
         },
       },
     },

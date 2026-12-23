@@ -24,10 +24,10 @@ const leader = computed(() => leaderId(props.players))
         variant="outline" color="neutral" size="xs" block trailingIcon="i-lucide-chevron-up"
         class="overflow-hidden"
         :aria-label="$t('players.showAll')">
-        <span class="flex items-end gap-3 min-w-0 overflow-hidden pt-2 ps-1.5">
+        <span class="flex items-end gap-3 min-w-0 overflow-hidden pt-2 ps-2">
           <span
             v-for="player in players" :key="player.id"
-            class="relative shrink-0 flex flex-col items-center gap-0.5"
+            class="relative shrink-0 flex flex-col items-center gap-1"
             :class="{ 'opacity-55': !player.connected || player.away }">
             <UChip
               :show="player.id === drawerId || player.guessed" position="bottom-right" size="3xl"
@@ -42,10 +42,10 @@ const leader = computed(() => leaderId(props.players))
             </UChip>
             <span class="absolute -top-2 -start-1.5 -rotate-20">
               <SketchFrame
-                v-if="leader === player.id" shape="crown" fill="var(--color-tangerine-400)"
-                stroke="var(--ink-fixed)" :strokeWidth="1.6" :roughness="0.9" class="pop-in w-5 h-4" />
+                v-if="leader === player.id" shape="crown" :strokeWidth="1.6" :roughness="0.9"
+                class="pop-in w-5 h-4" />
             </span>
-            <span class="font-display font-bold text-xs tabular-nums leading-none">
+            <span class="font-display font-bold text-sm tabular-nums leading-none">
               {{ player.points }}
             </span>
           </span>

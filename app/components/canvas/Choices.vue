@@ -14,14 +14,14 @@ defineEmits<{
 
 <template>
   <template v-if="isDrawer">
-    <p class="font-display font-bold text-lg text-center lg:text-2xl">
+    <p class="font-display font-bold text-2xl text-center">
       {{ $t('choose.title') }}
     </p>
     <div class="flex flex-wrap justify-center gap-2 lg:gap-4">
       <SketchFrame
         v-for="(choice, index) in choices" :key="choice" as="button" type="button"
         fill="var(--choice-fill)" stroke="var(--ink-fixed)" :strokeWidth="2.5"
-        class="choice pop-in press min-h-11 px-4 py-1.5 cursor-pointer rounded-sketch text-(--ink-fixed)
+        class="choice pop-in press min-h-11 px-4 py-2 cursor-pointer rounded-sketch text-(--ink-fixed)
           focus-visible:outline-2 focus-visible:outline-primary lg:px-6 lg:py-3"
         @click="$emit('choose', index)">
         <span class="font-bouncy font-bold text-lg lg:text-2xl">{{ choice }}</span>
@@ -33,7 +33,7 @@ defineEmits<{
   </template>
   <template v-else>
     <UIcon name="i-lucide-pencil" class="size-10 text-primary lg:size-12" />
-    <p class="font-display font-bold text-lg text-center lg:text-2xl">
+    <p class="font-display font-bold text-2xl text-center">
       {{ $t('choose.waiting', { name: drawerName }) }}
     </p>
   </template>

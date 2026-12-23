@@ -67,18 +67,15 @@ const timerFill = computed(() => ({
   <div ref="root" class="flex items-center justify-center gap-3 lg:gap-4">
     <SketchFrame
       :key="turnKey" :radius="18" :strokeWidth="3"
-      class="pop-in flex items-center gap-3 px-4 py-1.5 min-h-12 min-w-0 lg:px-6 lg:py-2 lg:min-h-16">
-      <p ref="text" class="font-bouncy font-bold text-2xl min-w-0 sm:text-3xl phone-landscape:text-xl">
+      class="pop-in flex items-center gap-3 px-4 py-2 min-h-12 min-w-0 lg:px-6 lg:min-h-16">
+      <p ref="text" class="font-bouncy font-bold text-3xl min-w-0 phone-landscape:text-xl">
         <span
-          aria-hidden="true" class="tracking-widest sm:tracking-word phone-landscape:tracking-widest"
-          :style="{ fontSize: `${scale}em` }">{{ shown }}</span>
+          aria-hidden="true" class="tracking-word" :style="{ fontSize: `${scale}em` }">{{ shown }}</span>
         <span class="sr-only" role="status">{{ spoken }}</span>
       </p>
       <UTooltip v-if="lengths.length" :text="$t('header.wordLengths', lengths.length)">
-        <SketchFrame
-          fill="var(--color-tangerine-200)" stroke="var(--ink-fixed)" :strokeWidth="1.8" :radius="7"
-          :roughness="1.1" class="shrink-0 rotate-6 px-2.5 py-0.5 text-(--ink-fixed)">
-          <span class="font-display font-bold text-sm tabular-nums whitespace-nowrap">
+        <SketchFrame :strokeWidth="2" :roughness="1.1" class="shrink-0 rotate-6 px-2 py-1">
+          <span class="font-mono font-bold text-sm whitespace-nowrap">
             {{ lengths.join(' · ') }}
           </span>
           <span class="sr-only">{{ $t('header.wordLengths', lengths.length) }}</span>
@@ -87,12 +84,12 @@ const timerFill = computed(() => ({
     </SketchFrame>
     <SketchFrame
       v-if="secondsLeft !== null" shape="circle" :fill="timerFill" :strokeWidth="3"
-      class="size-14 shrink-0 grid place-content-center lg:size-18 phone-landscape:size-12"
+      class="size-16 shrink-0 grid place-content-center lg:size-18"
       :class="{ 'text-(--ink-fixed)': timerTone !== 'calm' }"
       role="timer" :aria-label="$t('header.secondsLeft', secondsLeft)">
       <span
         :key="timerTone === 'error' ? secondsLeft : 'steady'"
-        class="font-display font-extrabold text-xl tabular-nums lg:text-2xl"
+        class="font-display font-bold text-2xl tabular-nums"
         :class="{ tick: timerTone === 'error' }">
         {{ secondsLeft }}
       </span>

@@ -40,7 +40,7 @@ const options = computed(() => {
 <template>
   <div class="absolute bottom-1 end-1 z-5 lg:bottom-2 lg:end-2" :class="{ 'pointer-events-none': isDrawer }">
     <SketchFrame
-      :radius="10" :strokeWidth="1.8" :roughness="1" class="flex items-center gap-0.5 p-0.5 lg:gap-1 lg:p-1"
+      :radius="10" :strokeWidth="2" :roughness="1" class="flex items-center gap-1 p-1"
       role="group" :aria-label="$t('reactions.label')">
       <template v-for="option in options" :key="option.reaction">
         <UBadge
