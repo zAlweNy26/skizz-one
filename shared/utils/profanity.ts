@@ -4,20 +4,106 @@
  */
 const BLOCKLIST = [
   // English
-  'fuck*', 'motherfuck*', 'shit', 'shits', 'shitty', 'shithead*', 'bullshit', 'bitch', 'bitches', 'cunt*',
-  'dickhead*', 'cock', 'cocks', 'cocksucker*', 'pussy', 'ass', 'asshole*', 'arse', 'arsehole*', 'bastard',
-  'bastards', 'wank*', 'twat*', 'slut*', 'whore*', 'dildo*', 'porn*', 'jizz', 'cum', 'blowjob*', 'boobs', 'tits',
-  'nigger*', 'nigga*', 'faggot*', 'fag', 'fags', 'retard', 'retards', 'retarded', 'tranny', 'kike', 'spic',
-  'rapist*', 'nazi', 'hitler',
+  'fuck*',
+  'motherfuck*',
+  'shit',
+  'shits',
+  'shitty',
+  'shithead*',
+  'bullshit',
+  'bitch',
+  'bitches',
+  'cunt*',
+  'dickhead*',
+  'cock',
+  'cocks',
+  'cocksucker*',
+  'pussy',
+  'ass',
+  'asshole*',
+  'arse',
+  'arsehole*',
+  'bastard',
+  'bastards',
+  'wank*',
+  'twat*',
+  'slut*',
+  'whore*',
+  'dildo*',
+  'porn*',
+  'jizz',
+  'cum',
+  'blowjob*',
+  'boobs',
+  'tits',
+  'nigger*',
+  'nigga*',
+  'faggot*',
+  'fag',
+  'fags',
+  'retard',
+  'retards',
+  'retarded',
+  'tranny',
+  'kike',
+  'spic',
+  'rapist*',
+  'nazi',
+  'hitler',
   // Italian
-  'cazzo', 'cazzi', 'cazzone', 'stronzo', 'stronza', 'stronzi', 'merda', 'merdoso', 'vaffanculo', 'fanculo',
-  'culo', 'puttana', 'puttane', 'troia', 'zoccola', 'mignotta', 'coglione', 'coglioni', 'minchia', 'figa', 'fica',
-  'frocio', 'froci', 'ricchione', 'negro', 'negri', 'mongoloide', 'bastardo', 'bastarda', 'pompino', 'sborra',
-  'segaiolo', 'porcodio', 'porco dio', 'diocane', 'dio cane', 'dioporco', 'dio porco', 'porcamadonna',
+  'cazzo',
+  'cazzi',
+  'cazzone',
+  'stronzo',
+  'stronza',
+  'stronzi',
+  'merda',
+  'merdoso',
+  'vaffanculo',
+  'fanculo',
+  'culo',
+  'puttana',
+  'puttane',
+  'troia',
+  'zoccola',
+  'mignotta',
+  'coglione',
+  'coglioni',
+  'minchia',
+  'figa',
+  'fica',
+  'frocio',
+  'froci',
+  'ricchione',
+  'negro',
+  'negri',
+  'mongoloide',
+  'bastardo',
+  'bastarda',
+  'pompino',
+  'sborra',
+  'segaiolo',
+  'porcodio',
+  'porco dio',
+  'diocane',
+  'dio cane',
+  'dioporco',
+  'dio porco',
+  'porcamadonna',
   'porca madonna',
 ] as const
 
-const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's' }
+const LEET: Record<string, string> = {
+  '0': 'o',
+  '1': 'i',
+  '3': 'e',
+  '4': 'a',
+  '5': 's',
+  '7': 't',
+  '8': 'b',
+  '@': 'a',
+  '$': 's',
+}
 
 const WORD = /[\p{L}\p{M}\p{N}@$]+/gu
 
@@ -29,8 +115,12 @@ function normalize(word: string) {
 /** Matches stretched letters too, e.g. `fuuuck`, but needs a double letter where the word has one. */
 function pattern(word: string) {
   const prefix = word.endsWith('*')
-  const runs = (prefix ? word.slice(0, -1) : word).match(/(.)\1*/g) ?? []
-  const body = runs.map(run => (run.length === 1 ? `${run}+` : `${run[0]}{${run.length},}`)).join('')
+  const runs = (prefix
+    ? word.slice(0, -1)
+    : word).match(/(.)\1*/g) ?? []
+  const body = runs.map(run => (run.length === 1
+    ? `${run}+`
+    : `${run[0]}{${run.length},}`)).join('')
   return new RegExp(`^${body}${prefix ? '\\p{L}*' : ''}$`, 'u')
 }
 
@@ -38,8 +128,14 @@ const ENTRIES = BLOCKLIST.map(entry => entry.split(' ').map(pattern))
 
 /** Where each blocked word sits in `text`, as `[start, end)` offsets. */
 function findBlocked(text: string) {
-  const words = [...text.matchAll(WORD)]
-    .map(m => ({ start: m.index, end: m.index + m[0].length, norm: normalize(m[0]) }))
+  const words = [
+    ...text.matchAll(WORD),
+  ]
+    .map(m => ({
+      start: m.index,
+      end: m.index + m[0].length,
+      norm: normalize(m[0]),
+    }))
   const spans: [number, number][] = []
   for (let i = 0; i < words.length; i++) {
     const entry = ENTRIES.find(parts => parts.every((part, k) => part.test(words[i + k]?.norm ?? '')))

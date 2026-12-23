@@ -63,7 +63,9 @@ describe('chunked draw path', () => {
 
   /** Rejoin chunks by dropping each later chunk's leading move. */
   function join(chunks: string[]) {
-    return chunks.map((d, i) => (i === 0 ? d : d.replace(/^M \S+/, ''))).join('')
+    return chunks.map((d, i) => (i === 0
+      ? d
+      : d.replace(/^M \S+/, ''))).join('')
   }
 
   it('draws exactly the curve drauu would, fed all at once', () => {
@@ -105,7 +107,10 @@ describe('chunked draw path', () => {
     const path = new ChunkedDrawPath(Infinity)
     const head = { x: 123, y: 456, pressure: 0.5 }
     const withHead = path.update(points, 10, head).live
-    expect(withHead).toBe(DrawModel.toSvgData([...points.slice(0, 10), head]))
+    expect(withHead).toBe(DrawModel.toSvgData([
+      ...points.slice(0, 10),
+      head,
+    ]))
     expect(path.update(points, 11).live).toBe(DrawModel.toSvgData(points.slice(0, 11)))
   })
 })

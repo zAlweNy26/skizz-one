@@ -20,9 +20,18 @@ const awardCards = computed(() => props.awards.flatMap((award) => {
   const player = props.players.find(p => p.id === award.playerId)
   if (!player) return []
   const value = award.key === 'fastest'
-    ? t('awards.fastestValue', { n: (award.value / 1000).toFixed(1) })
+    ? t('awards.fastestValue', {
+        n: (award.value / 1000).toFixed(1),
+      })
     : t(`awards.${award.key}Value`, award.value)
-  return [{ ...award, name: player.name, value, icon: AWARD_ICON[award.key] }]
+  return [
+    {
+      ...award,
+      name: player.name,
+      value,
+      icon: AWARD_ICON[award.key],
+    },
+  ]
 }))
 </script>
 

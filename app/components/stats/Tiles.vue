@@ -7,14 +7,34 @@ const { n } = useI18n()
 const { share, amount } = useStatsFormat()
 
 const tiles = computed(() => [
-  { key: 'games', value: n(props.stats.games, 'decimal') },
-  { key: 'rematchRate', value: share(props.stats.rematchRate) },
-  { key: 'completedShare', value: share(props.stats.completedShare) },
-  { key: 'avgPlayers', value: amount(props.stats.avgPlayers) },
-  { key: 'avgMinutes', value: amount(props.stats.avgMinutes) },
+  {
+    key: 'games',
+    value: n(props.stats.games, 'decimal'),
+  },
+  {
+    key: 'rematchRate',
+    value: share(props.stats.rematchRate),
+  },
+  {
+    key: 'completedShare',
+    value: share(props.stats.completedShare),
+  },
+  {
+    key: 'avgPlayers',
+    value: amount(props.stats.avgPlayers),
+  },
+  {
+    key: 'avgMinutes',
+    value: amount(props.stats.avgMinutes),
+  },
 ].map((tile, index) => ({
   ...tile,
-  class: [index % 2 ? 'rotate-1' : '-rotate-1', index === 0 && 'col-span-2 sm:col-span-1'],
+  class: [
+    index % 2
+      ? 'rotate-1'
+      : '-rotate-1',
+    index === 0 && 'col-span-2 sm:col-span-1',
+  ],
 })))
 </script>
 

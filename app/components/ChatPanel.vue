@@ -18,7 +18,9 @@ const emit = defineEmits<{
 /** Who reads what you type right now. */
 const channel = computed(() => !props.drawing
   ? 'public'
-  : props.isDrawer || props.hasGuessed ? 'private' : props.paused ? 'onHold' : 'guess')
+  : props.isDrawer || props.hasGuessed
+    ? 'private'
+    : props.paused ? 'onHold' : 'guess')
 
 const channelIcon = computed(() => ({
   public: 'i-lucide-message-circle',
@@ -57,7 +59,10 @@ function rowClass(entry: ChatEntry) {
 }
 
 const log = useTemplateRef<HTMLElement>('log')
-watch([() => props.entries.at(-1)?.id, isDesktop], async () => {
+watch([
+  () => props.entries.at(-1)?.id,
+  isDesktop,
+], async () => {
   await nextTick()
   const el = log.value
   if (el) el.scrollTop = isDesktop.value ? el.scrollHeight : 0

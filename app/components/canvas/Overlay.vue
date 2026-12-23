@@ -24,7 +24,9 @@ const { t } = useI18n()
 const winnerTitle = computed(() => {
   const winner = props.players[0]
   if (!winner) return t('log.gameOver')
-  return winner.id === props.you ? t('finished.youWin') : t('finished.winner', { name: winner.name })
+  return winner.id === props.you
+    ? t('finished.youWin')
+    : t('finished.winner', { name: winner.name })
 })
 </script>
 

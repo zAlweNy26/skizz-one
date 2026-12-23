@@ -97,7 +97,12 @@ const paths = computed(() => {
     d: p.d,
     style: p.fill && p.fill !== 'none'
       ? { fill: props.fill, stroke: 'none' }
-      : { fill: 'none', stroke: props.stroke, strokeWidth: p.strokeWidth, strokeLinecap: 'round' as const },
+      : {
+          fill: 'none',
+          stroke: props.stroke,
+          strokeWidth: p.strokeWidth,
+          strokeLinecap: 'round' as const,
+        },
   }))
 })
 </script>

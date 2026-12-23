@@ -61,20 +61,31 @@ describe('drawerShare', () => {
 
 describe('standings', () => {
   it('ranks by exact points, decimals included', () => {
-    const order = standings([{ id: 'a', points: 1589.2 }, { id: 'b', points: 1589.4 }]).map(p => p.id)
+    const order = standings([
+      { id: 'a', points: 1589.2 },
+      { id: 'b', points: 1589.4 },
+    ]).map(p => p.id)
     expect(order).toEqual(['b', 'a'])
   })
 
   it('keeps join order for a dead level score', () => {
-    const order = standings([{ id: 'a', points: 0 }, { id: 'b', points: 0 }, { id: 'c', points: 5 }]).map(p => p.id)
+    const order = standings([
+      { id: 'a', points: 0 },
+      { id: 'b', points: 0 },
+      { id: 'c', points: 5 },
+    ]).map(p => p.id)
     expect(order).toEqual(['c', 'a', 'b'])
   })
 
   it('breaks the two-player tie a full game used to end in', () => {
     const totals = { a: 0, b: 0 }
     for (let turn = 0; turn < 6; turn++) {
-      const drawer = turn % 2 ? 'b' : 'a'
-      const guesser = drawer === 'a' ? 'b' : 'a'
+      const drawer = turn % 2
+        ? 'b'
+        : 'a'
+      const guesser = drawer === 'a'
+        ? 'b'
+        : 'a'
       const points = guessPoints(DRAW_MS - 5_000 * (turn + 1), DRAW_MS, 0)
       totals[guesser] += points
       totals[drawer] += drawerShare(points, 0, 1)

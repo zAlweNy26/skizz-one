@@ -54,14 +54,22 @@ describe('a dropped player', () => {
     await bob.disconnect()
     await world.advance(AWAY_GRACE_MS)
 
-    expect(alice.last('log')).toMatchObject({ key: 'disconnected', params: { name: 'Bob' } })
+    expect(alice.last('log')).toMatchObject({
+      key: 'disconnected',
+      params: { name: 'Bob' },
+    })
     expect(alice.state!.players.map(p => p.name)).toEqual(['Alice'])
   })
 
   it('hands the room over when the host leaves', async () => {
     const world = createWorld()
     const [alice, bob, carol] = await seat(world, 'Alice', 'Bob', 'Carol')
-    await alice.send({ t: 'settings', settings: { customWords: ['zeppelin'] } })
+    await alice.send({
+      t: 'settings',
+      settings: {
+        customWords: ['zeppelin'],
+      },
+    })
     await alice.disconnect()
     await bob.disconnect()
     await world.advance(AWAY_GRACE_MS)
@@ -163,7 +171,10 @@ describe('the room emptying', () => {
   it('forgets an empty room after a while', async () => {
     const world = createWorld()
     const [alice, bob] = await seat(world, 'Alice', 'Bob')
-    await alice.send({ t: 'settings', settings: { drawTime: 30 } })
+    await alice.send({
+      t: 'settings',
+      settings: { drawTime: 30 },
+    })
     await alice.disconnect()
     await bob.disconnect()
     await world.advance(AWAY_GRACE_MS + ROOM_RETENTION_MS)
@@ -180,7 +191,10 @@ describe('the room emptying', () => {
   it('keeps an empty room for anyone who comes back in time', async () => {
     const world = createWorld()
     const alice = await world.join('Alice')
-    await alice.send({ t: 'settings', settings: { drawTime: 30 } })
+    await alice.send({
+      t: 'settings',
+      settings: { drawTime: 30 },
+    })
     await alice.disconnect()
     await world.advance(AWAY_GRACE_MS + ROOM_RETENTION_MS - 1)
 

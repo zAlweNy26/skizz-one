@@ -97,7 +97,12 @@ interface ConnState {
 }
 
 export function emptyStats(): GameStats {
-  return { fastest: null, closeGuesses: {}, mostLiked: null, guessedOn: {} }
+  return {
+    fastest: null,
+    closeGuesses: {},
+    mostLiked: null,
+    guessedOn: {},
+  }
 }
 
 export function initialState(): RoomState {
@@ -196,7 +201,9 @@ export function pruneDeparted(s: RoomState) {
 export function dropOldestDeparted(s: RoomState) {
   const canGo = (id: string, i: number) => i !== s.turnIndex && !s.players[id]?.connected
   const scoreless = s.order.findIndex((id, i) => canGo(id, i) && !s.players[id]?.points)
-  const index = scoreless === -1 ? s.order.findIndex(canGo) : scoreless
+  const index = scoreless === -1
+    ? s.order.findIndex(canGo)
+    : scoreless
   if (index === -1) return
   const [id] = s.order.splice(index, 1)
   delete s.players[id!]
@@ -224,10 +231,26 @@ export function awards(s: RoomState): Award[] {
   const close = topCount(closeGuesses)
   const picasso = topCount(guessedOn)
   const all: Award[] = [
-    ...(fastest ? [{ key: 'fastest' as const, playerId: fastest.playerId, value: fastest.ms }] : []),
-    ...(mostLiked ? [{ key: 'mostLiked' as const, playerId: mostLiked.playerId, value: mostLiked.likes }] : []),
-    ...(close ? [{ key: 'almostHadIt' as const, playerId: close[0], value: close[1] }] : []),
-    ...(picasso ? [{ key: 'picasso' as const, playerId: picasso[0], value: picasso[1] }] : []),
+    ...(fastest
+      ? [
+          { key: 'fastest' as const, playerId: fastest.playerId, value: fastest.ms },
+        ]
+      : []),
+    ...(mostLiked
+      ? [
+          { key: 'mostLiked' as const, playerId: mostLiked.playerId, value: mostLiked.likes },
+        ]
+      : []),
+    ...(close
+      ? [
+          { key: 'almostHadIt' as const, playerId: close[0], value: close[1] },
+        ]
+      : []),
+    ...(picasso
+      ? [
+          { key: 'picasso' as const, playerId: picasso[0], value: picasso[1] },
+        ]
+      : []),
   ]
   return all.filter(a => s.players[a.playerId] && !s.banned.includes(a.playerId))
 }
@@ -249,7 +272,11 @@ export function publicState(s: RoomState, id: string): GameState {
     drawerId: s.drawerId,
     endsAt: s.endsAt,
     now: Date.now(),
-    hint: s.word ? maskWord(s.word, s.revealed) : s.phase === 'intermission' ? s.lastWord ?? '' : '',
+    hint: s.word
+      ? maskWord(s.word, s.revealed)
+      : s.phase === 'intermission'
+        ? s.lastWord ?? ''
+        : '',
     players: players.map<GamePlayer>(p => ({
       id: p.id,
       name: p.name,
@@ -268,9 +295,15 @@ export function publicState(s: RoomState, id: string): GameState {
     reactionsFor: s.reactionsFor,
     kickVotes: Object.fromEntries(Object.keys(s.kickVotes).flatMap((target) => {
       const voters = kickVoters(s, target)
-      return voters.length ? [[target, voters]] : []
+      return voters.length
+        ? [
+            [target, voters],
+          ]
+        : []
     })),
-    awards: s.phase === 'finished' ? awards(s) : [],
+    awards: s.phase === 'finished'
+      ? awards(s)
+      : [],
     public: s.public,
     noUndo: s.noUndo,
     noEraser: s.noEraser,

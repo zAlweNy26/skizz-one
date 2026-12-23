@@ -10,8 +10,18 @@ describe('kicking', () => {
     const [hana, pia, , rex] = await seat(world, 'Hana', 'Pia', 'Quin', 'Rex')
 
     await pia.send({ t: 'kick', target: rex.id, want: true })
-    expect(hana.state!.kickVotes).toEqual({ [rex.id]: [pia.id] })
-    expect(hana.last('log')).toMatchObject({ key: 'kickRequested', params: { name: 'Pia', target: 'Rex', votes: 1, needed: 2 } })
+    expect(hana.state!.kickVotes).toEqual({
+      [rex.id]: [pia.id],
+    })
+    expect(hana.last('log')).toMatchObject({
+      key: 'kickRequested',
+      params: {
+        name: 'Pia',
+        target: 'Rex',
+        votes: 1,
+        needed: 2,
+      },
+    })
 
     await pia.send({ t: 'kick', target: rex.id, want: false })
     expect(hana.state!.kickVotes).toEqual({})
@@ -26,7 +36,10 @@ describe('kicking', () => {
     expect(rex.last('kicked')).toBeDefined()
     expect(rex.closed?.code).toBe(KICKED_CLOSE_CODE)
     expect(hana.state!.players.map(p => p.name)).toEqual(['Hana', 'Pia', 'Quin'])
-    expect(hana.last('log')).toMatchObject({ key: 'kicked', params: { name: 'Rex' } })
+    expect(hana.last('log')).toMatchObject({
+      key: 'kicked',
+      params: { name: 'Rex' },
+    })
 
     const again = await world.join('Rex')
     expect(again.last('kicked')).toBeDefined()
@@ -89,12 +102,23 @@ describe('pausing', () => {
     await world.advance(30_000)
 
     await alice.send({ t: 'pause', want: true })
-    expect(carol.last('log')).toMatchObject({ key: 'pauseRequested', params: { name: 'Alice', votes: 1, needed: 3 } })
+    expect(carol.last('log')).toMatchObject({
+      key: 'pauseRequested',
+      params: { name: 'Alice', votes: 1, needed: 3 },
+    })
     await bob.send({ t: 'pause', want: true })
-    expect(carol.state).toMatchObject({ paused: false, pauseVotes: [alice.id, bob.id] })
+    expect(carol.state).toMatchObject({
+      paused: false,
+      pauseVotes: [alice.id, bob.id],
+    })
 
     await carol.send({ t: 'pause', want: true })
-    expect(carol.state).toMatchObject({ paused: true, pauseVotes: [], endsAt: null, remainingMs: DRAW_MS - 30_000 })
+    expect(carol.state).toMatchObject({
+      paused: true,
+      pauseVotes: [],
+      endsAt: null,
+      remainingMs: DRAW_MS - 30_000,
+    })
     expect(carol.logs).toContain('paused')
   })
 

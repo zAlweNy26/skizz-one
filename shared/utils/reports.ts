@@ -12,5 +12,7 @@ export function reportPath(url: string) {
 
 /** `value` if it is a string, cut to `max` characters; otherwise undefined. */
 export function clip(value: unknown, max: number) {
-  return typeof value === 'string' ? value.slice(0, max) : undefined
+  return typeof value === 'string'
+    ? value.slice(0, max)
+    : undefined
 }

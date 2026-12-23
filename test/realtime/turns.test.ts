@@ -116,7 +116,10 @@ describe('the turn ending', () => {
 
     await world.advance(DRAW_TIME.default * 1000)
     expect(bob.logs).toContain('timeUp')
-    expect(bob.last('roundEnd')).toMatchObject({ word, state: { phase: 'intermission', drawerId: null } })
+    expect(bob.last('roundEnd')).toMatchObject({
+      word,
+      state: { phase: 'intermission', drawerId: null },
+    })
 
     await world.advance(INTERMISSION_MS)
     expect(alice.state).toMatchObject({ phase: 'choosing', drawerId: bob.id, round: 1 })
@@ -128,7 +131,10 @@ describe('the turn ending', () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
     const [alice] = players
-    await alice.send({ t: 'settings', settings: { totalRounds: 2 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 2 },
+    })
     await alice.send({ t: 'start' })
 
     const words: string[] = []
@@ -153,7 +159,10 @@ describe('the turn ending', () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
     const [alice] = players
-    await alice.send({ t: 'settings', settings: { totalRounds: 2 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 2 },
+    })
     await alice.send({ t: 'start' })
     for (let turn = 0; turn < 4; turn++) {
       const { guessers, word } = await chooseWord(players)
@@ -173,7 +182,10 @@ describe('awards', () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
     const [alice, bob] = players
-    await alice.send({ t: 'settings', settings: { totalRounds: 2 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 2 },
+    })
     await alice.send({ t: 'start' })
 
     const first = await chooseWord(players)

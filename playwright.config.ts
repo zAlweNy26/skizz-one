@@ -25,7 +25,9 @@ export default defineConfig<ConfigOptions>({
       rootDir: fileURLToPath(new URL('.', import.meta.url)),
       nuxtConfig: {
         nitro: { preset: 'node-server' },
-        runtimeConfig: { public: { realtimeHost: `localhost:${REALTIME_PORT}` } },
+        runtimeConfig: {
+          public: { realtimeHost: `localhost:${REALTIME_PORT}` },
+        },
         security: {
           headers: {
             contentSecurityPolicy: {

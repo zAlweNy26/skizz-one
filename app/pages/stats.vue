@@ -5,9 +5,15 @@ import { STATS_PERIODS } from '#shared/utils/stats'
 const { t } = useI18n()
 
 const days = ref<StatsPeriod>(30)
-const periods = computed(() => STATS_PERIODS.map(value => ({ label: t('stats.days', { n: value }), value })))
+const periods = computed(() => STATS_PERIODS.map(value => ({
+  label: t('stats.days', { n: value }),
+  value,
+})))
 
-const { data, error, status } = await useFetch('/api/stats', { query: { days }, lazy: true })
+const { data, error, status } = await useFetch('/api/stats', {
+  query: { days },
+  lazy: true,
+})
 const stats = computed(() => data.value?.stats ?? null)
 
 /** The i18n key shown in place of the numbers, if any. */

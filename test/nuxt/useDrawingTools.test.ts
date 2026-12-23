@@ -20,9 +20,16 @@ async function setup(turn: Partial<TurnRules> = {}, drawing = true) {
     redo: vi.fn(),
     clear: vi.fn(),
   }
-  const sync = { syncCanvas: vi.fn() }
+  const sync = {
+    syncCanvas: vi.fn(),
+  }
   const canDraw = ref(drawing)
-  const rules = ref<TurnRules>({ noUndo: false, noEraser: false, colors: [], ...turn })
+  const rules = ref<TurnRules>({
+    noUndo: false,
+    noEraser: false,
+    colors: [],
+    ...turn,
+  })
   let tools!: ReturnType<typeof useDrawingTools>
   const wrapper = await mountSuspended(defineComponent({
     setup() {
@@ -49,7 +56,9 @@ describe('useDrawingTools', () => {
   })
 
   it('limits the palette and moves the brush onto it', async () => {
-    const { tools, drauu } = await setup({ colors: ['#ef130b', '#00cc00'] })
+    const { tools, drauu } = await setup({
+      colors: ['#ef130b', '#00cc00'],
+    })
     expect(tools.colors.value).toEqual(['#ef130b', '#00cc00'])
     expect(drauu.brush.value.color).toBe('#ef130b')
   })

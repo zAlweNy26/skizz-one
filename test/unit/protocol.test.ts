@@ -40,7 +40,17 @@ describe('room codes', () => {
   })
 
   it('rejects anything else', () => {
-    for (const code of ['', 'abc', '0a1b2c3d', '0a1b2c3d4e5', '0a1b2c3d4e5f6', '0A1B2C3D4E5F', 'zzzzzzzzzzzz', '0a1b-c3d4e5f', '../0a1b2c3d4'])
+    for (const code of [
+      '',
+      'abc',
+      '0a1b2c3d',
+      '0a1b2c3d4e5',
+      '0a1b2c3d4e5f6',
+      '0A1B2C3D4E5F',
+      'zzzzzzzzzzzz',
+      '0a1b-c3d4e5f',
+      '../0a1b2c3d4',
+    ])
       expect(isRoomCode(code), code).toBe(false)
   })
 })
@@ -48,7 +58,16 @@ describe('room codes', () => {
 describe('name colours', () => {
   it('accepts any #rrggbb colour, lowercased', () => {
     expect(parseNameColor('#1F8f95')).toBe('#1f8f95')
-    for (const value of ['', '#fff', '1f8f95', '#1f8f9g', 'red', '#1f8f95ff', null, 3]) expect(parseNameColor(value)).toBeNull()
+    for (const value of [
+      '',
+      '#fff',
+      '1f8f95',
+      '#1f8f9g',
+      'red',
+      '#1f8f95ff',
+      null,
+      3,
+    ]) expect(parseNameColor(value)).toBeNull()
   })
 
   it('gives each id a stable #rrggbb default colour', () => {
@@ -64,14 +83,32 @@ describe('name colours', () => {
 describe('brush colours', () => {
   it('accepts hex only, which every palette colour is', () => {
     for (const value of [...PALETTE, '#fff', '#ABC123']) expect(isHexColor(value)).toBe(true)
-    for (const value of ['', 'red', 'transparent', 'url(#x)', '#ffff', '#1f8f95ff', '#fff ', '#ggg', null, 3])
+    for (const value of [
+      '',
+      'red',
+      'transparent',
+      'url(#x)',
+      '#ffff',
+      '#1f8f95ff',
+      '#fff ',
+      '#ggg',
+      null,
+      3,
+    ])
       expect(isHexColor(value)).toBe(false)
   })
 })
 
 describe('coordinate quantisation', () => {
   it('round-trips to a tenth of a unit', () => {
-    for (const value of [0, 1, 123.4, 799.9, CANVAS_WIDTH, CANVAS_HEIGHT])
+    for (const value of [
+      0,
+      1,
+      123.4,
+      799.9,
+      CANVAS_WIDTH,
+      CANVAS_HEIGHT,
+    ])
       expect(dequantize(quantize(value))).toBeCloseTo(value, 1)
   })
 
@@ -107,7 +144,11 @@ describe('stroke modes', () => {
 
 describe('drawer enforcement', () => {
   it('covers every message that mutates the canvas', () => {
-    expect(isDrawingMessage({ t: 'strokeStart', id: 'a', brush: { mode: 'draw', color: '#000', size: 1 } })).toBe(true)
+    expect(isDrawingMessage({
+      t: 'strokeStart',
+      id: 'a',
+      brush: { mode: 'draw', color: '#000', size: 1 },
+    })).toBe(true)
     expect(isDrawingMessage({ t: 'draw', id: 'a', pts: [] })).toBe(true)
     expect(isDrawingMessage({ t: 'preview', id: 'a', svg: '' })).toBe(true)
     expect(isDrawingMessage({ t: 'commit', id: 'a', svg: '' })).toBe(true)
@@ -266,7 +307,16 @@ describe('room settings', () => {
   })
 
   it('tidies custom words and drops the unguessable ones', () => {
-    expect(cleanCustomWords(['  Pizza ', 'ice   cream', 'pizza', 'r2d2', 'caffè', 42, '', '-']))
+    expect(cleanCustomWords([
+      '  Pizza ',
+      'ice   cream',
+      'pizza',
+      'r2d2',
+      'caffè',
+      42,
+      '',
+      '-',
+    ]))
       .toEqual(['pizza', 'ice cream', 'caffè'])
     expect(cleanCustomWords(['arc-en-ciel', 'l\'ape'])).toEqual(['arc en ciel', 'l ape'])
     expect(cleanCustomWords('pizza')).toEqual([])
@@ -350,7 +400,12 @@ describe('turn colours', () => {
 })
 
 describe('drawTurnRules', () => {
-  const room = { noUndo: true, noEraser: false, colorLimit: 3, chaos: false }
+  const room = {
+    noUndo: true,
+    noEraser: false,
+    colorLimit: 3,
+    chaos: false,
+  }
 
   it('uses the room rules when Chaos is off', () => {
     const { rules, chaos } = drawTurnRules(room)

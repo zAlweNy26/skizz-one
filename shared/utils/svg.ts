@@ -1,4 +1,13 @@
-const ELEMENTS = new Set(['g', 'path', 'line', 'rect', 'ellipse', 'defs', 'marker', 'mask'])
+const ELEMENTS = new Set([
+  'g',
+  'path',
+  'line',
+  'rect',
+  'ellipse',
+  'defs',
+  'marker',
+  'mask',
+])
 
 const ATTRIBUTES = new Set([
   'd',
@@ -56,7 +65,11 @@ function isSafeAttribute(name: string, value: string) {
 /** One tag rebuilt, or null if it is not allowed or does not close what is open. */
 function cleanTag([, closing, name = '', attributes = '', selfClosing]: RegExpExecArray, open: string[]) {
   if (!ELEMENTS.has(name)) return null
-  if (closing) return attributes || selfClosing || open.pop() !== name ? null : `</${name}>`
+  if (closing) {
+    return attributes || selfClosing || open.pop() !== name
+      ? null
+      : `</${name}>`
+  }
 
   for (const [, attribute = '', value = ''] of attributes.matchAll(ATTRIBUTE))
     if (!isSafeAttribute(attribute, value)) return null

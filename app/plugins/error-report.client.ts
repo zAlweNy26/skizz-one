@@ -11,7 +11,9 @@ export default defineNuxtPlugin((nuxtApp) => {
   const seen = new Set<string>()
 
   function report(source: string, error: unknown) {
-    const err = error instanceof Error ? error : new Error(String(error))
+    const err = error instanceof Error
+      ? error
+      : new Error(String(error))
     const key = `${err.name}: ${err.message}`
     if (seen.has(key) || seen.size >= MAX_REPORTS) return
     seen.add(key)

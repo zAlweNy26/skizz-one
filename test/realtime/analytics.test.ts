@@ -11,11 +11,18 @@ describe('game analytics', () => {
     const [alice] = await seat(world, 'Alice', 'Bob', 'Carol')
     await alice.send({ t: 'start' })
 
-    expect(world.events).toEqual([{
-      indexes: [ROOM],
-      blobs: ['game_started', 'en', 'private', 'first'],
-      doubles: [3, 3, DRAW_TIME.default],
-    }])
+    expect(world.events).toEqual([
+      {
+        indexes: [ROOM],
+        blobs: [
+          'game_started',
+          'en',
+          'private',
+          'first',
+        ],
+        doubles: [3, 3, DRAW_TIME.default],
+      },
+    ])
     expect(JSON.stringify(world.events)).not.toMatch(/Alice|Bob|Carol|token/)
   })
 
@@ -43,14 +50,24 @@ describe('game analytics', () => {
     const next = await chooseWord(players)
     await world.advance(5_000)
     for (const guesser of next.guessers) await guesser.send({ t: 'guess', text: next.word })
-    expect(world.events.at(-1)!.blobs).toEqual(['turn_ended', 'en', 'guessed', next.word])
+    expect(world.events.at(-1)!.blobs).toEqual([
+      'turn_ended',
+      'en',
+      'guessed',
+      next.word,
+    ])
     expect(world.events.at(-1)!.doubles).toEqual([2, 2, 5_000])
   })
 
   it('leaves out a host\'s custom word', async () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
-    await players[0].send({ t: 'settings', settings: { customWords: ['secret one', 'secret two', 'secret three'] } })
+    await players[0].send({
+      t: 'settings',
+      settings: {
+        customWords: ['secret one', 'secret two', 'secret three'],
+      },
+    })
     vi.spyOn(Math, 'random').mockReturnValue(0.9999)
     const { word } = await startDrawing(players)
     vi.restoreAllMocks()
@@ -64,7 +81,10 @@ describe('game analytics', () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
     const [alice] = players
-    await alice.send({ t: 'settings', settings: { totalRounds: 2 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 2 },
+    })
     await alice.send({ t: 'start' })
     for (let turn = 0; turn < 4; turn++) {
       const { guessers, word } = await chooseWord(players)
@@ -77,7 +97,12 @@ describe('game analytics', () => {
     expect(finished.doubles).toEqual([2, 2, 4 * INTERMISSION_MS])
 
     await alice.send({ t: 'start' })
-    expect(world.events.at(-1)!.blobs).toEqual(['game_started', 'en', 'private', 'rematch'])
+    expect(world.events.at(-1)!.blobs).toEqual([
+      'game_started',
+      'en',
+      'private',
+      'rematch',
+    ])
   })
 
   it('records a game abandoned by its players', async () => {
@@ -87,6 +112,9 @@ describe('game analytics', () => {
     await players[1].disconnect()
     await world.advance(60_000)
 
-    expect(world.events.at(-1)).toMatchObject({ blobs: ['game_finished', 'en', 'abandoned'], doubles: [1, 1, 60_000] })
+    expect(world.events.at(-1)).toMatchObject({
+      blobs: ['game_finished', 'en', 'abandoned'],
+      doubles: [1, 1, 60_000],
+    })
   })
 })

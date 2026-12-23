@@ -47,7 +47,10 @@ describe('joining', () => {
     const world = createWorld()
     const alice = await world.join('Alice')
     await world.join('Bob')
-    expect(alice.last('log')).toMatchObject({ key: 'joined', params: { name: 'Bob' } })
+    expect(alice.last('log')).toMatchObject({
+      key: 'joined',
+      params: { name: 'Bob' },
+    })
   })
 
   it('takes the word language and visibility from the first player only', async () => {
@@ -85,7 +88,10 @@ describe('joining', () => {
     world.hibernate()
     await unknown.send({ t: 'chat', text: 'hi' })
     expect(colorOf(picked.id)).toBe('#cf3a8a')
-    expect(picked.last('chat')).toMatchObject({ sender: 'Unknown', color: defaultNameColor(unknown.id) })
+    expect(picked.last('chat')).toMatchObject({
+      sender: 'Unknown',
+      color: defaultNameColor(unknown.id),
+    })
   })
 
   it('turns away a socket without a name or token', async () => {
@@ -112,7 +118,11 @@ describe('joining', () => {
   it('tells a client built for another protocol version to reload, without seating it', async () => {
     const world = createWorld()
     const alice = await world.join('Alice')
-    for (const version of [null, '0', String(PROTOCOL_VERSION + 1)]) {
+    for (const version of [
+      null,
+      '0',
+      String(PROTOCOL_VERSION + 1),
+    ]) {
       const stale = await world.join('Stale', { version })
       expect(stale.last('outdated')).toBeDefined()
       expect(stale.closed?.code).toBe(OUTDATED_CLOSE_CODE)
@@ -142,7 +152,13 @@ describe('joining', () => {
     const world = createWorld()
     const [alice, bob] = await seat(world, 'Alice', 'Bob')
     bob.clear()
-    for (const frame of ['not json', 'null', '42', '{"t":"nope"}', '{"t":"guess","text":7}'])
+    for (const frame of [
+      'not json',
+      'null',
+      '42',
+      '{"t":"nope"}',
+      '{"t":"guess","text":7}',
+    ])
       await alice.sendRaw(frame)
     expect(bob.messages).toEqual([])
   })

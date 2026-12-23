@@ -10,7 +10,9 @@ const color = useNameColor()
 const trimmedName = computed(() => name.value.trim())
 const nameError = computed(() => {
   const problem = nameProblem(name.value)
-  return problem ? t(problem) : false
+  return problem
+    ? t(problem)
+    : false
 })
 </script>
 

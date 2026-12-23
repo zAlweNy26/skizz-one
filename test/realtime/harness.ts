@@ -63,7 +63,9 @@ class Player extends Client<ServerMessage> {
 
   get id() {
     const welcome = this.history.find(m => m.t === 'welcome')
-    return welcome?.t === 'welcome' ? welcome.you : ''
+    return welcome?.t === 'welcome'
+      ? welcome.you
+      : ''
   }
 
   get logs() {
@@ -107,7 +109,9 @@ interface JoinOptions {
 /** A realtime worker with its Durable Objects, driven the way workerd drives them, on a fake clock. */
 export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
   const events: AnalyticsEngineDataPoint[] = []
-  const analytics = { writeDataPoint: (point: AnalyticsEngineDataPoint) => events.push(point) }
+  const analytics = {
+    writeDataPoint: (point: AnalyticsEngineDataPoint) => events.push(point),
+  }
   const env = { ...vars, ANALYTICS: analytics } as unknown as Env
   const rooms = new FakeNamespace(state => new GameRoom(state as never, env))
   const lobbies = new FakeNamespace(state => new Lobby(state as never, env))
@@ -115,7 +119,9 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
   const namespaces = [rooms, lobbies] as const
 
   function states() {
-    return namespaces.flatMap(ns => [...ns.states.values()])
+    return namespaces.flatMap(ns => [
+      ...ns.states.values(),
+    ])
   }
 
   /** Wait for every `waitUntil` task, including those they start. */
@@ -131,8 +137,12 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
     const res = await worker.fetch(new Request(`https://skizz.app${path}`, {
       headers: {
         Upgrade: 'websocket',
-        ...(origin ? { Origin: origin } : {}),
-        ...(token ? { 'Sec-WebSocket-Protocol': `${SOCKET_PROTOCOL}, ${token}` } : {}),
+        ...(origin
+          ? { Origin: origin }
+          : {}),
+        ...(token
+          ? { 'Sec-WebSocket-Protocol': `${SOCKET_PROTOCOL}, ${token}` }
+          : {}),
       },
     }), env) as Response & { webSocket: FakeWebSocket | null }
     await settle()
@@ -174,7 +184,9 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
     async join(name: string, options: JoinOptions = {}) {
       const room = options.room ?? ROOM
       const token = options.token ?? `token-${name}`
-      const version = options.version === undefined ? String(PROTOCOL_VERSION) : options.version
+      const version = options.version === undefined
+        ? String(PROTOCOL_VERSION)
+        : options.version
       const optional = {
         v: version,
         avatar: options.avatar,
@@ -256,5 +268,9 @@ export async function chooseWord(players: Player[], index = 0) {
   const drawer = players.find(p => p.id === drawerId)!
   await drawer.send({ t: 'choose', index })
   const word = drawer.last('turn')!.word!
-  return { drawer, guessers: players.filter(p => p !== drawer), word }
+  return {
+    drawer,
+    guessers: players.filter(p => p !== drawer),
+    word,
+  }
 }

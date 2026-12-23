@@ -5,12 +5,32 @@ import { summarizeStats } from '#shared/utils/stats'
 import StatsPage from '~/pages/stats.vue'
 
 const stats = summarizeStats({
-  started: [{ kind: 'first', games: 3, players: 12 }, { kind: 'rematch', games: 1, players: 4 }],
-  finished: [{ outcome: 'completed', games: 2, ms: 2 * 15 * 60_000 }],
-  turns: [{ reason: 'guessed', turns: 6 }, { reason: 'timeUp', turns: 2 }],
+  started: [
+    { kind: 'first', games: 3, players: 12 },
+    { kind: 'rematch', games: 1, players: 4 },
+  ],
+  finished: [
+    { outcome: 'completed', games: 2, ms: 2 * 15 * 60_000 },
+  ],
+  turns: [
+    { reason: 'guessed', turns: 6 },
+    { reason: 'timeUp', turns: 2 },
+  ],
   words: [
-    { language: 'en', word: 'volcano', turns: 3, guessers: 9, correct: 1 },
-    { language: 'it', word: 'gatto', turns: 3, guessers: 9, correct: 9 },
+    {
+      language: 'en',
+      word: 'volcano',
+      turns: 3,
+      guessers: 9,
+      correct: 1,
+    },
+    {
+      language: 'it',
+      word: 'gatto',
+      turns: 3,
+      guessers: 9,
+      correct: 9,
+    },
   ],
 })
 

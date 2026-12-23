@@ -3,7 +3,11 @@ export default defineAppConfig({
   ui: {
     tv: {
       twMergeConfig: {
-        extend: { classGroups: { rounded: ['rounded-sketch'] } },
+        extend: {
+          classGroups: {
+            rounded: ['rounded-sketch'],
+          },
+        },
       },
     },
     colors: {

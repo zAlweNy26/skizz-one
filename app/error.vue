@@ -4,7 +4,9 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 const { t } = useI18n()
-const key = computed(() => props.error.statusCode === 404 ? 'notFound' : 'generic')
+const key = computed(() => props.error.statusCode === 404
+  ? 'notFound'
+  : 'generic')
 
 useHead({ titleTemplate: '%s | SkizzOne' })
 useSeoMeta({ robots: 'noindex, nofollow' })

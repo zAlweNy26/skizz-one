@@ -9,13 +9,31 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const banned = computed(() => [
-  ...(props.noUndo ? [{ icon: 'i-lucide-undo-2', label: t('settings.noUndo') }] : []),
-  ...(props.noEraser ? [{ icon: 'i-lucide-eraser', label: t('settings.noEraser') }] : []),
+  ...(props.noUndo
+    ? [
+        {
+          icon: 'i-lucide-undo-2',
+          label: t('settings.noUndo'),
+        },
+      ]
+    : []),
+  ...(props.noEraser
+    ? [
+        {
+          icon: 'i-lucide-eraser',
+          label: t('settings.noEraser'),
+        },
+      ]
+    : []),
 ])
 
 const labels = computed(() => [
   ...banned.value.map(rule => rule.label),
-  ...(props.colors.length ? [t('settings.colorCount', props.colors.length)] : []),
+  ...(props.colors.length
+    ? [
+        t('settings.colorCount', props.colors.length),
+      ]
+    : []),
 ])
 </script>
 

@@ -26,8 +26,12 @@ const pauseTally = computed(() => ({
   needed: votesNeeded(props.state?.players.filter(p => p.connected && !p.away).length ?? 0, paused.value),
 }))
 const pauseLabel = computed(() =>
-  `${paused.value ? t('pause.resume') : t('pause.pause')} ${pauseTally.value.votes}/${pauseTally.value.needed}`)
-const pauseIcon = computed(() => votedPause.value ? 'i-lucide-hand' : paused.value ? 'i-lucide-play' : 'i-lucide-pause')
+  `${paused.value
+    ? t('pause.resume')
+    : t('pause.pause')} ${pauseTally.value.votes}/${pauseTally.value.needed}`)
+const pauseIcon = computed(() => votedPause.value
+  ? 'i-lucide-hand'
+  : paused.value ? 'i-lucide-play' : 'i-lucide-pause')
 
 const roundArgs = computed(() => ({ round: props.state?.round || 0, total: props.state?.totalRounds || 3 }))
 
@@ -43,38 +47,74 @@ const { share, isSupported: canShare } = useShare()
 async function shareGame() {
   const url = window.location.href
   if (canShare.value) {
-    await share({ title: 'SkizzOne', text: t('share.text'), url }).catch(() => {})
+    await share({
+      title: 'SkizzOne',
+      text: t('share.text'),
+      url,
+    }).catch(() => {})
     return
   }
   await copy(url)
-  toast.add({ title: t('share.title'), description: t('share.description'), icon: 'i-lucide-link' })
+  toast.add({
+    title: t('share.title'),
+    description: t('share.description'),
+    icon: 'i-lucide-link',
+  })
 }
 
 const { isFullscreen, isSupported: canFullscreen, toggle: toggleFullscreen } = useFullscreen()
-const fullscreenLabel = computed(() => isFullscreen.value ? t('fullscreen.exit') : t('fullscreen.enter'))
+const fullscreenLabel = computed(() => isFullscreen.value
+  ? t('fullscreen.exit')
+  : t('fullscreen.enter'))
 const fullscreenIcon = computed(() => isFullscreen.value ? 'i-lucide-minimize' : 'i-lucide-maximize')
 
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
 
 const menuItems = computed(() => [
-  [{ type: 'label' as const, label: t('header.gameId', { id: props.gameId }) }],
+  [
+    {
+      type: 'label' as const,
+      label: t('header.gameId', { id: props.gameId }),
+    },
+  ],
   [
     ...(canVotePause.value
-      ? [{ label: pauseLabel.value, icon: pauseIcon.value, disabled: pauseLocked.value, onSelect: togglePause }]
-      : []),
-    { label: t('header.share'), icon: 'i-lucide-share-2', onSelect: shareGame },
-    { label: t('qr.open'), icon: 'i-lucide-qr-code', onSelect: () => emit('openQr') },
-    ...(canFullscreen.value
-      ? [{ label: fullscreenLabel.value, icon: fullscreenIcon.value, onSelect: toggleFullscreen }]
+      ? [
+          {
+            label: pauseLabel.value,
+            icon: pauseIcon.value,
+            disabled: pauseLocked.value,
+            onSelect: togglePause,
+          },
+        ]
       : []),
     {
-      label: muted.value ? t('sound.unmute') : t('sound.mute'),
+      label: t('header.share'),
+      icon: 'i-lucide-share-2',
+      onSelect: shareGame,
+    },
+    {
+      label: t('qr.open'),
+      icon: 'i-lucide-qr-code',
+      onSelect: () => emit('openQr'),
+    },
+    ...(canFullscreen.value
+      ? [
+          { label: fullscreenLabel.value, icon: fullscreenIcon.value, onSelect: toggleFullscreen },
+        ]
+      : []),
+    {
+      label: muted.value
+        ? t('sound.unmute')
+        : t('sound.mute'),
       icon: muted.value ? 'i-lucide-volume-x' : 'i-lucide-volume-2',
       onSelect: () => { muted.value = !muted.value },
     },
     {
-      label: isDark.value ? t('theme.light') : t('theme.dark'),
+      label: isDark.value
+        ? t('theme.light')
+        : t('theme.dark'),
       icon: isDark.value ? 'i-lucide-sun' : 'i-lucide-moon',
       onSelect: () => { colorMode.preference = isDark.value ? 'light' : 'dark' },
     },

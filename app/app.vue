@@ -6,7 +6,9 @@ const { locale } = useI18n()
 const uiLocale = computed(() => uiLocales[locale.value])
 
 useHead({
-  titleTemplate: title => title ? `${title} | SkizzOne` : 'SkizzOne',
+  titleTemplate: title => title
+    ? `${title} | SkizzOne`
+    : 'SkizzOne',
   htmlAttrs: {
     lang: () => uiLocale.value.code,
     dir: () => uiLocale.value.dir,

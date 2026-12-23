@@ -24,7 +24,9 @@ export function randomNameColor() {
 /** Why `name` can't be played under, as an i18n key; null when it can. */
 export function nameProblem(name: string) {
   if (!name.trim()) return 'home.nameRequired'
-  return isProfane(name) ? 'home.nameBlocked' : null
+  return isProfane(name)
+    ? 'home.nameBlocked'
+    : null
 }
 
 /** The name this browser plays under; empty until the player picks one. */

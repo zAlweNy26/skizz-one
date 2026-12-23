@@ -75,7 +75,9 @@ const HANDLERS: Handlers = {
 function parse(text: string): ClientMessage | null {
   try {
     const msg: unknown = JSON.parse(text)
-    return typeof msg === 'object' && msg !== null ? msg as ClientMessage : null
+    return typeof msg === 'object' && msg !== null
+      ? msg as ClientMessage
+      : null
   } catch {
     return null
   }
@@ -109,10 +111,14 @@ export async function handleMessage(room: Room, connection: Connection, message:
 
   const s = room.state
   const drawing = playerId === s.drawerId && s.phase === 'drawing' && !s.pause
-  const length = typeof message === 'string' ? message.length : message.byteLength
+  const length = typeof message === 'string'
+    ? message.length
+    : message.byteLength
   if (length > (drawing ? MAX_SVG_MESSAGE_LENGTH : MAX_MESSAGE_LENGTH)) return
 
-  const text = typeof message === 'string' ? message : new TextDecoder().decode(message)
+  const text = typeof message === 'string'
+    ? message
+    : new TextDecoder().decode(message)
   const drawingType = DRAWING_FRAME.exec(text)?.[1]
   if (length > MAX_MESSAGE_LENGTH && !SVG_TYPES.includes(drawingType ?? '')) return
   if (drawingType && (!drawing || !room.allow('drawing', playerId))) return
@@ -144,7 +150,9 @@ function handleDrawing(room: Room, connection: Connection, raw: DrawingMessage) 
   }
 
   if (msg.t === 'commit' || msg.t === 'canvas') {
-    const canvas = msg.t === 'commit' ? room.canvas + msg.svg : msg.svg
+    const canvas = msg.t === 'commit'
+      ? room.canvas + msg.svg
+      : msg.svg
     if (canvas.length > MAX_CANVAS_LENGTH) {
       room.send(connection, { t: 'canvas', svg: room.canvas })
       if (msg.t === 'commit') room.broadcast({ t: 'cancelStroke', id: msg.id }, [connection.id])
@@ -172,7 +180,12 @@ async function configure(room: Room, playerId: string, settings: Partial<RoomSet
   s.totalRounds = clampSetting(settings.totalRounds, ROUNDS) ?? s.totalRounds
   s.hints = clampSetting(settings.hints, HINTS) ?? s.hints
   if (Array.isArray(settings.customWords)) s.customWords = cleanCustomWords(settings.customWords)
-  for (const key of ['public', 'noUndo', 'noEraser', 'chaos'] as const) {
+  for (const key of [
+    'public',
+    'noUndo',
+    'noEraser',
+    'chaos',
+  ] as const) {
     const value = settings[key]
     if (typeof value === 'boolean') s[key] = value
   }
@@ -209,10 +222,20 @@ function scoreGuess(room: Room, player: StoredPlayer) {
 /** Share a wrong guess, nudging its author privately when it was close. */
 async function missGuess(room: Room, connection: Connection, player: StoredPlayer, text: string, answer: string) {
   const s = room.state
-  room.broadcast({ t: 'chat', sender: player.name, color: player.color, text })
+  room.broadcast({
+    t: 'chat',
+    sender: player.name,
+    color: player.color,
+    text,
+  })
   if (!answer || editDistance(normalizeGuess(text), answer, NEAR_MISS_DISTANCE) > NEAR_MISS_DISTANCE) return
 
-  room.send(connection, { t: 'log', level: 'warning', key: 'close', params: { text } })
+  room.send(connection, {
+    t: 'log',
+    level: 'warning',
+    key: 'close',
+    params: { text },
+  })
   s.stats.closeGuesses[player.id] = (s.stats.closeGuesses[player.id] ?? 0) + 1
   await room.save()
 }
@@ -220,7 +243,9 @@ async function missGuess(room: Room, connection: Connection, player: StoredPlaye
 async function handleGuess(room: Room, connection: Connection, playerId: string, rawText: unknown) {
   const s = room.state
   const player = s.players[playerId]
-  const text = typeof rawText === 'string' ? rawText.slice(0, 120).trim() : ''
+  const text = typeof rawText === 'string'
+    ? rawText.slice(0, 120).trim()
+    : ''
   if (!player || !text) return
 
   if (s.phase !== 'drawing' || playerId === s.drawerId || player.guessed) return handleChat(room, playerId, text)
@@ -230,7 +255,14 @@ async function handleGuess(room: Room, connection: Connection, playerId: string,
 
   if (s.pause) {
     if (correct) room.send(connection, { t: 'log', level: 'warning', key: 'guessOnHold' })
-    else room.broadcast({ t: 'chat', sender: player.name, color: player.color, text })
+    else {
+      room.broadcast({
+        t: 'chat',
+        sender: player.name,
+        color: player.color,
+        text,
+      })
+    }
     return
   }
 
@@ -246,15 +278,28 @@ async function handleGuess(room: Room, connection: Connection, playerId: string,
 function handleChat(room: Room, playerId: string, rawText: unknown) {
   const s = room.state
   const player = s.players[playerId]
-  const text = typeof rawText === 'string' ? rawText.slice(0, 200).trim() : ''
+  const text = typeof rawText === 'string'
+    ? rawText.slice(0, 200).trim()
+    : ''
   if (!player || !text) return
 
   if (s.phase !== 'drawing') {
-    room.broadcast({ t: 'chat', sender: player.name, color: player.color, text })
+    room.broadcast({
+      t: 'chat',
+      sender: player.name,
+      color: player.color,
+      text,
+    })
     return
   }
 
-  const payload = JSON.stringify({ t: 'chat', sender: player.name, color: player.color, text, private: true } satisfies ServerMessage)
+  const payload = JSON.stringify({
+    t: 'chat',
+    sender: player.name,
+    color: player.color,
+    text,
+    private: true,
+  } satisfies ServerMessage)
   for (const conn of room.connections()) {
     const id = playerIdOf(conn)
     if (id && (s.players[id]?.guessed || id === s.drawerId)) conn.send(payload)

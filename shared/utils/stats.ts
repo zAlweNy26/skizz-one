@@ -3,7 +3,12 @@ export const STATS_PERIODS = [7, 30] as const
 
 export type StatsPeriod = typeof STATS_PERIODS[number]
 
-export const TURN_ENDS = ['guessed', 'timeUp', 'drawerGone', 'drawerKicked'] as const
+export const TURN_ENDS = [
+  'guessed',
+  'timeUp',
+  'drawerGone',
+  'drawerKicked',
+] as const
 
 export type TurnEnd = typeof TURN_ENDS[number]
 
@@ -25,7 +30,9 @@ export interface StatsRows {
 /** Analytics Engine sends some sums as strings. */
 function num(value: unknown) {
   const n = Number(value)
-  return Number.isFinite(n) ? n : 0
+  return Number.isFinite(n)
+    ? n
+    : 0
 }
 
 function total(rows: Row[], column: string, where?: (row: Row) => boolean) {
@@ -33,7 +40,9 @@ function total(rows: Row[], column: string, where?: (row: Row) => boolean) {
 }
 
 function ratio(part: number, whole: number) {
-  return whole > 0 ? part / whole : null
+  return whole > 0
+    ? part / whole
+    : null
 }
 
 /** The numbers the stats page shows; shares are 0–1, null when there is nothing to divide by. */
@@ -44,7 +53,10 @@ export function summarizeStats(rows: StatsRows) {
   const finished = total(rows.finished, 'games')
 
   const turns = Object.fromEntries(TURN_ENDS.map(reason =>
-    [reason, total(rows.turns, 'turns', row => row.reason === reason)])) as Record<TurnEnd, number>
+    [
+      reason,
+      total(rows.turns, 'turns', row => row.reason === reason),
+    ])) as Record<TurnEnd, number>
 
   const words = rows.words
     .map(row => ({

@@ -58,7 +58,10 @@ export class GameRoom extends Server<Env> {
     ))
     ctx.blockConcurrencyWhile(async () => {
       const stored = await ctx.storage.get<RoomState | string>(['state', 'canvas'])
-      this.#state = { ...initialState(), ...(stored.get('state') as RoomState | undefined) }
+      this.#state = {
+        ...initialState(),
+        ...(stored.get('state') as RoomState | undefined),
+      }
       this.#canvas = (stored.get('canvas') as string | undefined) ?? ''
       await this.#markDroppedAway()
     })
@@ -70,8 +73,12 @@ export class GameRoom extends Server<Env> {
       send: (connection: Connection, msg: ServerMessage) => connection.send(JSON.stringify(msg)),
       broadcast: (msg: ServerMessage, without?: string[]) => this.broadcast(JSON.stringify(msg), without),
       log: (level, key, params) => this.broadcast(JSON.stringify({ t: 'log', level, key, params })),
-      connections: () => [...this.getConnections()],
-      connectionsOf: playerId => [...this.getConnections(playerId)],
+      connections: () => [
+        ...this.getConnections(),
+      ],
+      connectionsOf: playerId => [
+        ...this.getConnections(playerId),
+      ],
       save: () => this.ctx.storage.put('state', this.#state),
       saveCanvas: () => this.#saveCanvas(),
       broadcastState: () => this.#broadcastState(),
@@ -83,9 +90,16 @@ export class GameRoom extends Server<Env> {
       },
     } satisfies Omit<Room, 'name' | 'state' | 'canvas'>
     return Object.defineProperties(actions, {
-      name: { get: () => this.name },
-      state: { get: () => this.#state },
-      canvas: { get: () => this.#canvas, set: (svg: string) => { this.#canvas = svg } },
+      name: {
+        get: () => this.name,
+      },
+      state: {
+        get: () => this.#state,
+      },
+      canvas: {
+        get: () => this.#canvas,
+        set: (svg: string) => { this.#canvas = svg },
+      },
     }) as Room
   }
 
@@ -119,17 +133,24 @@ export class GameRoom extends Server<Env> {
   /** Point the storage alarm at whichever is due first: the game countdown, an away player's deadline or the wipe. */
   async #scheduleAlarm() {
     const s = this.#state
-    const due = Object.values(s.players).flatMap(p => (p.awaySince === undefined ? [] : [p.awaySince + AWAY_GRACE_MS]))
+    const due = Object.values(s.players).flatMap(p => (p.awaySince === undefined
+      ? []
+      : [p.awaySince + AWAY_GRACE_MS]))
     if (s.alarmKind && s.alarmAt !== null) due.push(s.alarmAt)
     if (s.emptySince !== null) due.push(s.emptySince + ROOM_RETENTION_MS)
-    const at = due.length ? Math.min(...due) : null
+    const at = due.length
+      ? Math.min(...due)
+      : null
     if (at === await this.ctx.storage.getAlarm()) return
     if (at === null) await this.ctx.storage.deleteAlarm()
     else await this.ctx.storage.setAlarm(at)
   }
 
   #broadcastState() {
-    this.broadcast(JSON.stringify({ t: 'state', state: publicState(this.#state, this.name) } satisfies ServerMessage))
+    this.broadcast(JSON.stringify({
+      t: 'state',
+      state: publicState(this.#state, this.name),
+    } satisfies ServerMessage))
     this.#reportToLobby()
   }
 
@@ -152,7 +173,9 @@ export class GameRoom extends Server<Env> {
 
   async getConnectionTags(_connection: Connection, ctx: ConnectionContext) {
     const playerId = await playerIdFor(this.name, ctx.request)
-    return playerId ? [playerId] : []
+    return playerId
+      ? [playerId]
+      : []
   }
 
   onConnect(connection: Connection, ctx: ConnectionContext) {

@@ -17,7 +17,15 @@ describe('the public room list', () => {
     const hugo = await world.join('Hugo', { public: true })
     expect(hugo.state!.public).toBe(true)
     expect(world.listings()).toEqual([
-      { id: ROOM, hostName: 'Hugo', players: 1, language: 'en', phase: 'lobby', round: 0, totalRounds: 3 },
+      {
+        id: ROOM,
+        hostName: 'Hugo',
+        players: 1,
+        language: 'en',
+        phase: 'lobby',
+        round: 0,
+        totalRounds: 3,
+      },
     ])
 
     await world.join('Jo')
@@ -29,11 +37,20 @@ describe('the public room list', () => {
     const hugo = await world.join('Hugo', { public: true })
     const jo = await world.join('Jo', { public: true })
 
-    await jo.send({ t: 'settings', settings: { public: false } })
+    await jo.send({
+      t: 'settings',
+      settings: { public: false },
+    })
     expect(world.listings()).toHaveLength(1)
-    await hugo.send({ t: 'settings', settings: { public: false } })
+    await hugo.send({
+      t: 'settings',
+      settings: { public: false },
+    })
     expect(world.listings()).toEqual([])
-    await hugo.send({ t: 'settings', settings: { public: true } })
+    await hugo.send({
+      t: 'settings',
+      settings: { public: true },
+    })
     expect(world.listings()).toHaveLength(1)
   })
 
@@ -56,8 +73,15 @@ describe('the public room list', () => {
     await world.advance(60_000)
 
     world.hibernate()
-    await hugo.send({ t: 'settings', settings: { drawTime: 90 } })
-    expect(world.lobbyStorage().data.get('listings')).toMatchObject([{ updatedAt: Date.now() }])
+    await hugo.send({
+      t: 'settings',
+      settings: { drawTime: 90 },
+    })
+    expect(world.lobbyStorage().data.get('listings')).toMatchObject([
+      {
+        updatedAt: Date.now(),
+      },
+    ])
     expect(world.lobbyStorage().alarm).toBe(Date.now() + STALE_MS)
   })
 
@@ -134,10 +158,17 @@ describe('a full room', () => {
     const world = createWorld()
     const names = Array.from({ length: 2 * PUBLIC_ROOM_CAP }, (_, i) => `P${i}`)
     const stay = [await world.join(names[0]!, { public: true }), await world.join(names[1]!)]
-    await stay[0]!.send({ t: 'settings', settings: { totalRounds: 10 } })
+    await stay[0]!.send({
+      t: 'settings',
+      settings: { totalRounds: 10 },
+    })
     await startDrawing(stay)
 
-    for (const batch of [names.slice(2, 10), names.slice(10, 18), names.slice(18)]) {
+    for (const batch of [
+      names.slice(2, 10),
+      names.slice(10, 18),
+      names.slice(18),
+    ]) {
       for (const name of batch) {
         const player = await world.join(name)
         expect(player.closed).toBeNull()
@@ -161,7 +192,11 @@ describe('a full room', () => {
     const [bob, carol] = [await world.join('Bob'), await world.join('Carol')]
     const first = await startDrawing([early, bob, carol])
     expect(first.drawer).toBe(early)
-    for (const batch of [names.slice(0, 7), names.slice(7, 14), names.slice(14)]) {
+    for (const batch of [
+      names.slice(0, 7),
+      names.slice(7, 14),
+      names.slice(14),
+    ]) {
       for (const name of batch) await (await world.join(name)).disconnect()
       await world.advance(AWAY_GRACE_MS)
     }

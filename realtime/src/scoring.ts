@@ -12,13 +12,17 @@ const DRAWER_CUT = 1.5
 
 /** Exact points for a correct guess, unrounded; `rank` is 0 for the turn's first correct guess. */
 export function guessPoints(remainingMs: number, drawMs: number, rank: number) {
-  const left = drawMs > 0 ? Math.min(1, Math.max(0, remainingMs / drawMs)) : 0
+  const left = drawMs > 0
+    ? Math.min(1, Math.max(0, remainingMs / drawMs))
+    : 0
   return BASE_GUESS_POINTS + SPEED_GUESS_POINTS * left ** SPEED_CURVE + (ORDER_BONUS[rank] ?? 0)
 }
 
 /** The drawer's exact cut of one guess: `DRAWER_CUT` of its points minus the order bonus, split across the guessers. */
 export function drawerShare(points: number, rank: number, guessers: number) {
-  return guessers > 0 ? DRAWER_CUT * (points - (ORDER_BONUS[rank] ?? 0)) / guessers : 0
+  return guessers > 0
+    ? DRAWER_CUT * (points - (ORDER_BONUS[rank] ?? 0)) / guessers
+    : 0
 }
 
 /** Best first, by exact points; players level to the last decimal keep their order, i.e. join order. */

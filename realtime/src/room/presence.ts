@@ -56,7 +56,9 @@ export async function playerIdFor(room: string, request: Request) {
   const token = tokenOf(request)
   if (!token || token.length > MAX_TOKEN_LENGTH) return null
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${room}:${token}`))
-  return [...new Uint8Array(digest)]
+  return [
+    ...new Uint8Array(digest),
+  ]
     .map(byte => byte.toString(16).padStart(2, '0'))
     .join('')
     .slice(0, PLAYER_ID_LENGTH)
@@ -114,7 +116,12 @@ function seat(room: Room, visitor: Pick<StoredPlayer, 'id' | 'name' | 'avatar' |
       if (isLanguage(language)) s.language = language
     }
     if (s.order.length >= 2 * roomCap(s)) dropOldestDeparted(s)
-    s.players[visitor.id] = { ...visitor, points: 0, guessed: false, connected: true }
+    s.players[visitor.id] = {
+      ...visitor,
+      points: 0,
+      guessed: false,
+      connected: true,
+    }
     s.order.push(visitor.id)
     room.log('info', 'joined', { name: visitor.name })
   }
@@ -136,7 +143,11 @@ async function resumeDrawer(room: Room, player: StoredPlayer) {
 /** Send a freshly seated player what they missed: the room, the drawing and anything only they may see. */
 function catchUp(room: Room, connection: Connection, playerId: string) {
   const s = room.state
-  room.send(connection, { t: 'welcome', you: playerId, state: publicState(s, room.name) })
+  room.send(connection, {
+    t: 'welcome',
+    you: playerId,
+    state: publicState(s, room.name),
+  })
   if (room.canvas) room.send(connection, { t: 'canvas', svg: room.canvas })
   if (s.hostId === playerId) room.send(connection, { t: 'customWords', words: s.customWords })
   if (s.drawerId !== playerId) return

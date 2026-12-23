@@ -28,7 +28,9 @@ const NAME_COLOR = /^#[0-9a-f]{6}$/i
 
 /** The `#rrggbb` colour a player's name is shown in, lowercased; null when `value` isn't one. */
 export function parseNameColor(value: unknown) {
-  return typeof value === 'string' && NAME_COLOR.test(value) ? value.toLowerCase() : null
+  return typeof value === 'string' && NAME_COLOR.test(value)
+    ? value.toLowerCase()
+    : null
 }
 
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
@@ -139,8 +141,32 @@ export const MAX_CUSTOM_WORD_LENGTH = 30
 
 /** The drawer's colours, as hex. */
 export const PALETTE = [
-  '#FFFFFF', '#c1c1c1', '#ef130b', '#ff7100', '#ffe400', '#00cc00', '#00ff91', '#00b2ff', '#231fd3', '#a300ba', '#df69a7', '#ffac8e', '#a0522d',
-  '#000000', '#505050', '#740b07', '#c23800', '#e8a200', '#004619', '#00785d', '#00569e', '#0e0865', '#550069', '#873554', '#cc774d', '#63300d',
+  '#FFFFFF',
+  '#c1c1c1',
+  '#ef130b',
+  '#ff7100',
+  '#ffe400',
+  '#00cc00',
+  '#00ff91',
+  '#00b2ff',
+  '#231fd3',
+  '#a300ba',
+  '#df69a7',
+  '#ffac8e',
+  '#a0522d',
+  '#000000',
+  '#505050',
+  '#740b07',
+  '#c23800',
+  '#e8a200',
+  '#004619',
+  '#00785d',
+  '#00569e',
+  '#0e0865',
+  '#550069',
+  '#873554',
+  '#cc774d',
+  '#63300d',
 ] as const
 
 /** Colours a turn can be limited to; 0 leaves the whole palette. */
@@ -182,12 +208,20 @@ export function drawTurnRules(
 ): { rules: TurnRules, chaos: ChaosRule | null } {
   if (!room.chaos) {
     const colors = pickTurnColors(room.colorLimit, random)
-    return { rules: { noUndo: room.noUndo, noEraser: room.noEraser, colors }, chaos: null }
+    return {
+      rules: { noUndo: room.noUndo, noEraser: room.noEraser, colors },
+      chaos: null,
+    }
   }
   const chaos = CHAOS_RULES[Math.floor(random() * CHAOS_RULES.length)]!
   const limits = COLOR_LIMITS.filter(limit => limit > 0)
-  const colors = chaos === 'colors' ? pickTurnColors(limits[Math.floor(random() * limits.length)]!, random) : []
-  return { rules: { noUndo: chaos === 'noUndo', noEraser: chaos === 'noEraser', colors }, chaos }
+  const colors = chaos === 'colors'
+    ? pickTurnColors(limits[Math.floor(random() * limits.length)]!, random)
+    : []
+  return {
+    rules: { noUndo: chaos === 'noUndo', noEraser: chaos === 'noEraser', colors },
+    chaos,
+  }
 }
 
 export interface RoomSettings {
@@ -242,7 +276,9 @@ export const PAUSABLE_PHASES: readonly RoundPhase[] = ['drawing', 'intermission'
 
 /** Votes a pause or resume needs to pass, out of the connected players. */
 export function votesNeeded(connected: number, paused: boolean) {
-  return paused ? Math.floor(connected / 2) + 1 : connected
+  return paused
+    ? Math.floor(connected / 2) + 1
+    : connected
 }
 
 /** Votes a kick needs to pass: a majority of the active players other than its target. */
@@ -402,7 +438,13 @@ export type ServerMessage
     | { t: 'outdated' }
     | { t: 'pong' }
 
-const DRAWING_MESSAGES = new Set(['strokeStart', 'draw', 'preview', 'commit', 'canvas'])
+const DRAWING_MESSAGES = new Set([
+  'strokeStart',
+  'draw',
+  'preview',
+  'commit',
+  'canvas',
+])
 
 export function isDrawingMessage(msg: ClientMessage): msg is DrawingMessage {
   return DRAWING_MESSAGES.has(msg.t)
@@ -420,7 +462,9 @@ export function dequantize(n: number) {
 /** Mask a word for guessers, keeping spaces and the letters at `revealed` indices. */
 export function maskWord(word: string, revealed: readonly number[] = []) {
   const shown = new Set(revealed)
-  return [...word].map((c, i) => (/\s/.test(c) || shown.has(i) ? c : '_')).join('')
+  return [...word].map((c, i) => (/\s/.test(c) || shown.has(i)
+    ? c
+    : '_')).join('')
 }
 
 /** Letters a turn actually reveals: the room's setting, capped at half the word. */
@@ -464,7 +508,9 @@ export function editDistance(a: string, b: string, max = 3) {
     const row = [i]
     let best = i
     for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      const cost = a[i - 1] === b[j - 1]
+        ? 0
+        : 1
       const v = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost)
       row.push(v)
       if (v < best) best = v

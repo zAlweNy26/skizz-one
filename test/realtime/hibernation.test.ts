@@ -13,7 +13,10 @@ describe('waking from hibernation', () => {
 
     world.hibernate()
     await bob!.send({ t: 'guess', text: word })
-    expect(drawer.last('log')).toMatchObject({ key: 'guessed', params: { name: 'Bob' } })
+    expect(drawer.last('log')).toMatchObject({
+      key: 'guessed',
+      params: { name: 'Bob' },
+    })
     expect(carol!.state!.players.find(p => p.id === bob!.id)!.guessed).toBe(true)
 
     world.hibernate()

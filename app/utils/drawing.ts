@@ -36,9 +36,13 @@ export function drawingFileName(word: string) {
 export function readableOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4
   }) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#FFFFFF'
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179
+    ? '#000000'
+    : '#FFFFFF'
 }
 
 /** A stroke point as a watcher replays it: position plus the drawer's clock. */
@@ -92,7 +96,9 @@ export class StrokePlayback {
     if (!a || !b) return { count: this.#revealed, head: null }
 
     const span = b.t - a.t
-    const f = span > 0 ? Math.min(1, Math.max(0, (target - a.t) / span)) : 0
+    const f = span > 0
+      ? Math.min(1, Math.max(0, (target - a.t) / span))
+      : 0
     return {
       count: this.#revealed,
       head: { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, pressure: 0.5 },

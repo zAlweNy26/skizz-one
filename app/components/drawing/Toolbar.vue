@@ -18,7 +18,12 @@ const confirmingClear = defineModel<boolean>('confirmingClear', { required: true
 
 /** The swatch's own colour, with its check showing only while it's picked. */
 function swatchStyle(color: string) {
-  return { backgroundColor: color, color: brush.value.color === color ? readableOn(color) : 'transparent' }
+  return {
+    backgroundColor: color,
+    color: brush.value.color === color
+      ? readableOn(color)
+      : 'transparent',
+  }
 }
 </script>
 

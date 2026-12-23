@@ -28,7 +28,12 @@ export function useSounds({ onMessage, you, state, secondsLeft }: Pick<
     }
     if (context.state !== 'running') context.resume().catch(() => {})
   }
-  useEventListener(document, ['pointerdown', 'pointerup', 'click', 'keydown'], unlock, { passive: true })
+  useEventListener(document, [
+    'pointerdown',
+    'pointerup',
+    'click',
+    'keydown',
+  ], unlock, { passive: true })
   onMounted(() => {
     if (navigator.userActivation?.hasBeenActive) unlock()
   })
@@ -51,7 +56,9 @@ export function useSounds({ onMessage, you, state, secondsLeft }: Pick<
     const buffer = await load(ctx, sound)
     if (!buffer) return
     const gain = ctx.createGain()
-    gain.gain.value = sound === 'tick' ? TICK_VOLUME : VOLUME
+    gain.gain.value = sound === 'tick'
+      ? TICK_VOLUME
+      : VOLUME
     gain.connect(ctx.destination)
     const source = ctx.createBufferSource()
     source.buffer = buffer

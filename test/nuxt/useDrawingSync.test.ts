@@ -16,7 +16,10 @@ afterEach(() => {
 
 async function setup(drawer: boolean, mode: Brush['mode'] = 'draw') {
   const el = document.createElementNS(SVG_NS, 'svg')
-  const model = { point: null as { x: number, y: number } | null, event: { timeStamp: 0 } }
+  const model = {
+    point: null as { x: number, y: number } | null,
+    event: { timeStamp: 0 },
+  }
   const hooks = {
     start: createEventHook<void>(),
     changed: createEventHook<void>(),
@@ -64,7 +67,17 @@ async function setup(drawer: boolean, mode: Brush['mode'] = 'draw') {
     hooks.committed.trigger()
   }
 
-  return { el, drauu, sync, sent, isDrawer, move, commit, hooks, receive: messages.trigger }
+  return {
+    el,
+    drauu,
+    sync,
+    sent,
+    isDrawer,
+    move,
+    commit,
+    hooks,
+    receive: messages.trigger,
+  }
 }
 
 describe('useDrawingSync for the drawer', () => {
@@ -73,17 +86,29 @@ describe('useDrawingSync for the drawer', () => {
     const { sent, move, commit, hooks } = await setup(true)
     hooks.start.trigger()
     const id = (sent[0] as Extract<ClientMessage, { t: 'strokeStart' }>).id
-    expect(sent[0]).toEqual({ t: 'strokeStart', id, brush: expect.objectContaining({ mode: 'draw', color: '#ef130b', size: 16 }) })
+    expect(sent[0]).toEqual({
+      t: 'strokeStart',
+      id,
+      brush: expect.objectContaining({ mode: 'draw', color: '#ef130b', size: 16 }),
+    })
 
     move(10, 20, 1000)
     move(10.55, 20.04, 1016)
     vi.advanceTimersByTime(DRAW_FLUSH_MS)
-    expect(sent[1]).toEqual({ t: 'draw', id, pts: [100, 200, 0, 106, 200, 16] })
+    expect(sent[1]).toEqual({
+      t: 'draw',
+      id,
+      pts: [100, 200, 0, 106, 200, 16],
+    })
 
     move(12, 22, 1040)
     commit()
     expect(sent.slice(2)).toEqual([
-      { t: 'draw', id, pts: [120, 220, 40] },
+      {
+        t: 'draw',
+        id,
+        pts: [120, 220, 40],
+      },
       { t: 'commit', id, svg: '<path d="M 1,2 L 3,4"></path>' },
     ])
   })
@@ -106,7 +131,9 @@ describe('useDrawingSync for the drawer', () => {
     const { sent, commit, hooks } = await setup(true, 'bucket')
     hooks.start.trigger()
     commit('<path d="M0 0Z" fill="#000"></path>')
-    expect(sent).toEqual([{ t: 'canvas', svg: '<path d="M0 0Z" fill="#000"></path>' }])
+    expect(sent).toEqual([
+      { t: 'canvas', svg: '<path d="M0 0Z" fill="#000"></path>' },
+    ])
   })
 
   it('resyncs the canvas when a stroke is cancelled, and on request', async () => {
@@ -114,7 +141,10 @@ describe('useDrawingSync for the drawer', () => {
     hooks.start.trigger()
     hooks.canceled.trigger()
     sync.syncCanvas()
-    expect(sent.slice(1)).toEqual([{ t: 'canvas', svg: '' }, { t: 'canvas', svg: '' }])
+    expect(sent.slice(1)).toEqual([
+      { t: 'canvas', svg: '' },
+      { t: 'canvas', svg: '' },
+    ])
   })
 
   it('puts the type first in every frame, where the room looks for it', async () => {
@@ -129,7 +159,14 @@ describe('useDrawingSync for the drawer', () => {
     hooks.changed.trigger()
     vi.advanceTimersByTime(DRAW_FLUSH_MS)
     sync.syncCanvas()
-    const types = ['strokeStart', 'draw', 'commit', 'strokeStart', 'preview', 'canvas']
+    const types = [
+      'strokeStart',
+      'draw',
+      'commit',
+      'strokeStart',
+      'preview',
+      'canvas',
+    ]
     expect(sent.map(msg => JSON.stringify(msg).split(',')[0])).toEqual(types.map(type => `{"t":"${type}"`))
   })
 
@@ -158,20 +195,55 @@ describe('useDrawingSync for a watcher', () => {
   })
 
   it('draws no colour that isn\'t hex', async () => {
-    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
     const { el, receive } = await setup(false)
-    await receive({ t: 'strokeStart', id: 's1', brush: { mode: 'draw', color: 'url(#x)', fill: 'url(//x.y)', size: 8 } })
-    await receive({ t: 'draw', id: 's1', pts: [100, 100, 0, 200, 200, 16] })
+    await receive({
+      t: 'strokeStart',
+      id: 's1',
+      brush: {
+        mode: 'draw',
+        color: 'url(#x)',
+        fill: 'url(//x.y)',
+        size: 8,
+      },
+    })
+    await receive({
+      t: 'draw',
+      id: 's1',
+      pts: [100, 100, 0, 200, 200, 16],
+    })
     vi.advanceTimersByTime(1_000)
     expect(el.querySelector('g')).not.toBeNull()
     expect(el.innerHTML).not.toContain('url(')
   })
 
   it('replays a freehand stroke at the drawer\'s pace, then settles on the finished node', async () => {
-    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
     const { el, receive } = await setup(false)
-    await receive({ t: 'strokeStart', id: 's1', brush: { mode: 'draw', color: '#000000', size: 8 } })
-    await receive({ t: 'draw', id: 's1', pts: [100, 100, 0, 200, 200, 50, 300, 100, 100] })
+    await receive({
+      t: 'strokeStart',
+      id: 's1',
+      brush: { mode: 'draw', color: '#000000', size: 8 },
+    })
+    await receive({
+      t: 'draw',
+      id: 's1',
+      pts: [
+        100,
+        100,
+        0,
+        200,
+        200,
+        50,
+        300,
+        100,
+        100,
+      ],
+    })
     await receive({ t: 'commit', id: 's1', svg: '<path d="M 10,10 L 30,10"></path>' })
     expect(el.innerHTML).toBe('')
 
@@ -221,7 +293,11 @@ describe('useDrawingSync when the drawer changes', () => {
   it('resets drauu\'s history but keeps the drawing\'s own nodes, dropping previews', async () => {
     const { el, drauu, isDrawer, receive } = await setup(false)
     await receive({ t: 'commit', id: 'done', svg: '<path d="M 1,1"></path>' })
-    await receive({ t: 'strokeStart', id: 's1', brush: { mode: 'line', color: '#000000', size: 8 } })
+    await receive({
+      t: 'strokeStart',
+      id: 's1',
+      brush: { mode: 'line', color: '#000000', size: 8 },
+    })
     await receive({ t: 'preview', id: 's1', svg: '<line x1="0" y1="0" x2="5" y2="5"></line>' })
     const stroke = el.firstElementChild
 

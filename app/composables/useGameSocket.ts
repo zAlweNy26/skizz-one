@@ -79,7 +79,10 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
 
   function pushChat(line: ChatLine) {
     const id = (chat.value.at(-1)?.id ?? -1) + 1
-    chat.value = [...chat.value, { ...line, id }].slice(-MAX_CHAT_LINES)
+    chat.value = [
+      ...chat.value,
+      { ...line, id },
+    ].slice(-MAX_CHAT_LINES)
   }
 
   function pushSystem(level: LogLevel, key: LogKey | 'wordWas', params?: LogParams) {
@@ -176,7 +179,9 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
 
     const ws = new PartySocket({
       host: realtimeHost || window.location.host,
-      protocol: window.location.protocol === 'https:' ? 'wss' : 'ws',
+      protocol: window.location.protocol === 'https:'
+        ? 'wss'
+        : 'ws',
       party: 'game-room',
       room,
       protocols: () => [SOCKET_PROTOCOL, token.value],
@@ -186,7 +191,9 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
         avatar: avatar.value,
         color: nameColor.value,
         lang: preferredLanguage(languages.value),
-        ...(createPublic ? { public: '1' } : {}),
+        ...(createPublic
+          ? { public: '1' }
+          : {}),
       }),
     })
 

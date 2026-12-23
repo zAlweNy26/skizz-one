@@ -3,7 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { soundCues } from '~/utils/game'
 
 function player(id: string, extra: Partial<GamePlayer> = {}): GamePlayer {
-  return { id, name: id, avatar: id, points: 0, rank: 1, connected: true, away: false, guessed: false, ...extra }
+  return {
+    id,
+    name: id,
+    avatar: id,
+    points: 0,
+    rank: 1,
+    connected: true,
+    away: false,
+    guessed: false,
+    ...extra,
+  }
 }
 
 function game(extra: Partial<GameState> = {}): GameState {
@@ -20,7 +30,11 @@ function game(extra: Partial<GameState> = {}): GameState {
     drawerId: 'ann',
     endsAt: null,
     hint: '____',
-    players: [player('me'), player('ann'), player('bob')],
+    players: [
+      player('me'),
+      player('ann'),
+      player('bob'),
+    ],
     paused: false,
     pauseVotes: [],
     remainingMs: null,
@@ -47,14 +61,30 @@ describe('sound cues', () => {
   })
 
   it('tells your own guess apart from someone else\'s', () => {
-    const mine = game({ players: [player('me', { guessed: true }), player('ann'), player('bob')] })
-    const bobs = game({ players: [player('me'), player('ann'), player('bob', { guessed: true })] })
+    const mine = game({
+      players: [
+        player('me', { guessed: true }),
+        player('ann'),
+        player('bob'),
+      ],
+    })
+    const bobs = game({
+      players: [
+        player('me'),
+        player('ann'),
+        player('bob', { guessed: true }),
+      ],
+    })
     expect(soundCues(game(), mine, 'me')).toEqual(['guessed-self'])
     expect(soundCues(game(), bobs, 'me')).toEqual(['guessed-other'])
   })
 
   it('plays the turn-end cue only when someone missed the word', () => {
-    const allGuessed = [player('me', { guessed: true }), player('ann'), player('bob', { guessed: true })]
+    const allGuessed = [
+      player('me', { guessed: true }),
+      player('ann'),
+      player('bob', { guessed: true }),
+    ]
     const prev = game({ players: allGuessed })
     const end = { phase: 'intermission', drawerId: null } as const
     expect(soundCues(prev, game({ ...end, players: allGuessed }), 'me')).toEqual([])
@@ -67,13 +97,33 @@ describe('sound cues', () => {
   })
 
   it('notices other players joining and leaving, but not you', () => {
-    const joined = game({ players: [...game().players, player('cat')] })
-    const left = game({ players: [player('me'), player('ann'), player('bob', { connected: false })] })
-    const gone = game({ players: [player('me'), player('ann')] })
+    const joined = game({
+      players: [
+        ...game().players,
+        player('cat'),
+      ],
+    })
+    const left = game({
+      players: [
+        player('me'),
+        player('ann'),
+        player('bob', { connected: false }),
+      ],
+    })
+    const gone = game({
+      players: [
+        player('me'),
+        player('ann'),
+      ],
+    })
     expect(soundCues(game(), joined, 'me')).toEqual(['join'])
     expect(soundCues(game(), left, 'me')).toEqual(['leave'])
     expect(soundCues(left, game(), 'me')).toEqual(['join'])
     expect(soundCues(game(), gone, 'me')).toEqual(['leave'])
-    expect(soundCues(game({ players: [player('ann')] }), game(), 'me')).toEqual(['join'])
+    expect(soundCues(game({
+      players: [
+        player('ann'),
+      ],
+    }), game(), 'me')).toEqual(['join'])
   })
 })

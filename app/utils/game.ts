@@ -7,7 +7,9 @@ export function avatarUrl(seed: string) {
 /** Whoever is ranked first; nobody while it is still 0–0. */
 export function leaderId(players: readonly GamePlayer[]) {
   const leader = players.find(p => p.rank === 1)
-  return leader && leader.points > 0 ? leader.id : null
+  return leader && leader.points > 0
+    ? leader.id
+    : null
 }
 
 /** The top three of a best-first list. */
@@ -44,27 +46,38 @@ function endCues(prev: GameState, next: GameState, after: Players): Sound[] {
 function guessCues(next: GameState, you: string, before: Players): Sound[] {
   return next.players
     .filter(p => p.guessed && before.get(p.id)?.guessed === false)
-    .map(p => (p.id === you ? 'guessed-self' : 'guessed-other'))
+    .map(p => (p.id === you
+      ? 'guessed-self'
+      : 'guessed-other'))
 }
 
 function presenceCue(player: GamePlayer, was: GamePlayer | undefined): Sound | null {
   if (player.connected && !was?.connected) return 'join'
-  return !player.connected && was?.connected ? 'leave' : null
+  return !player.connected && was?.connected
+    ? 'leave'
+    : null
 }
 
 function presenceCues(prev: GameState, next: GameState, you: string, before: Players, after: Players): Sound[] {
   const cues = next.players.filter(p => p.id !== you).map(p => presenceCue(p, before.get(p.id)))
   const gone = prev.players.some(p => p.id !== you && p.connected && !after.has(p.id))
-  return [...cues.filter(cue => cue !== null), ...(gone ? ['leave' as const] : [])]
+  return [
+    ...cues.filter(cue => cue !== null),
+    ...(gone
+      ? ['leave' as const]
+      : []),
+  ]
 }
 
 export function soundCues(prev: GameState, next: GameState, you: string): Sound[] {
   const before = byId(prev.players)
   const after = byId(next.players)
-  return [...new Set([
-    ...startCues(prev, next, you),
-    ...guessCues(next, you, before),
-    ...endCues(prev, next, after),
-    ...presenceCues(prev, next, you, before, after),
-  ])]
+  return [
+    ...new Set([
+      ...startCues(prev, next, you),
+      ...guessCues(next, you, before),
+      ...endCues(prev, next, after),
+      ...presenceCues(prev, next, you, before, after),
+    ]),
+  ]
 }

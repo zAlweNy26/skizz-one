@@ -27,22 +27,60 @@ const tab = ref('game')
 const isDesktop = useIsDesktop()
 
 const tabs = computed(() => [
-  { label: t('settings.tabs.game'), icon: 'i-lucide-gamepad-2', value: 'game', slot: 'game' as const },
-  { label: t('settings.tabs.words'), icon: 'i-lucide-list-plus', value: 'words', slot: 'words' as const },
-  { label: t('settings.tabs.rules'), icon: 'i-lucide-scale', value: 'rules', slot: 'rules' as const },
+  {
+    label: t('settings.tabs.game'),
+    icon: 'i-lucide-gamepad-2',
+    value: 'game',
+    slot: 'game' as const,
+  },
+  {
+    label: t('settings.tabs.words'),
+    icon: 'i-lucide-list-plus',
+    value: 'words',
+    slot: 'words' as const,
+  },
+  {
+    label: t('settings.tabs.rules'),
+    icon: 'i-lucide-scale',
+    value: 'rules',
+    slot: 'rules' as const,
+  },
 ])
 
 const languageItems = (Object.keys(LANGUAGES) as Language[]).map(value => ({ value, label: LANGUAGES[value] }))
 
 const modeItems = computed(() => [
-  { value: 'classic', icon: 'i-lucide-pencil', label: t('settings.modes.classic'), description: t('settings.modes.classicHelp') },
-  { value: 'custom', icon: 'i-lucide-sliders-horizontal', label: t('settings.modes.custom'), description: t('settings.modes.customHelp') },
-  { value: 'chaos', icon: 'i-lucide-dices', label: t('settings.modes.chaos'), description: t('settings.modes.chaosHelp') },
+  {
+    value: 'classic',
+    icon: 'i-lucide-pencil',
+    label: t('settings.modes.classic'),
+    description: t('settings.modes.classicHelp'),
+  },
+  {
+    value: 'custom',
+    icon: 'i-lucide-sliders-horizontal',
+    label: t('settings.modes.custom'),
+    description: t('settings.modes.customHelp'),
+  },
+  {
+    value: 'chaos',
+    icon: 'i-lucide-dices',
+    label: t('settings.modes.chaos'),
+    description: t('settings.modes.chaosHelp'),
+  },
 ])
 
 const toolItems = computed(() => [
-  { value: 'noUndo', label: t('settings.noUndo'), description: t('settings.noUndoHelp') },
-  { value: 'noEraser', label: t('settings.noEraser'), description: t('settings.noEraserHelp') },
+  {
+    value: 'noUndo',
+    label: t('settings.noUndo'),
+    description: t('settings.noUndoHelp'),
+  },
+  {
+    value: 'noEraser',
+    label: t('settings.noEraser'),
+    description: t('settings.noEraserHelp'),
+  },
 ])
 
 const language = ref<Language>(props.state.language)
@@ -57,7 +95,9 @@ const wordsText = ref('')
 
 function ruleMode(s: GameState): RuleMode {
   if (s.chaos) return 'chaos'
-  return s.noUndo || s.noEraser || s.colorLimit ? 'custom' : 'classic'
+  return s.noUndo || s.noEraser || s.colorLimit
+    ? 'custom'
+    : 'classic'
 }
 
 watch(open, (now) => {
@@ -70,7 +110,14 @@ watch(open, (now) => {
   hints.value = s.hints
   isPublic.value = s.public
   mode.value = ruleMode(s)
-  banned.value = [...(s.noUndo ? ['noUndo' as const] : []), ...(s.noEraser ? ['noEraser' as const] : [])]
+  banned.value = [
+    ...(s.noUndo
+      ? ['noUndo' as const]
+      : []),
+    ...(s.noEraser
+      ? ['noEraser' as const]
+      : []),
+  ]
   colorLimit.value = s.colorLimit
   wordsText.value = props.customWords.join(', ')
 })

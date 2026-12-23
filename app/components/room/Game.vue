@@ -40,14 +40,21 @@ watch(paused, (now, was) => {
   if (was && !now) sync.syncCanvas()
 })
 
-const now = useNow({ scheduler: cb => useIntervalFn(cb, 250) })
+const now = useNow({
+  scheduler: cb => useIntervalFn(cb, 250),
+})
 const secondsLeft = computed(() => {
   if (paused.value) return Math.ceil((state.value?.remainingMs ?? 0) / 1000)
   if (!endsAt.value) return null
   return Math.max(0, Math.ceil((endsAt.value - now.value.getTime() - clockOffset.value) / 1000))
 })
 
-const { muted } = useSounds({ onMessage: game.onMessage, you, state, secondsLeft })
+const { muted } = useSounds({
+  onMessage: game.onMessage,
+  you,
+  state,
+  secondsLeft,
+})
 
 const phase = computed(() => state.value?.phase ?? 'lobby')
 const betweenGames = computed(() => phase.value === 'lobby' || phase.value === 'finished')
@@ -65,7 +72,9 @@ const rules = computed(() => state.value?.rules ?? NO_RULES)
 const tools = useDrawingTools(drauu, sync, canDraw, rules)
 const { brush, confirmingClear } = tools
 const { cursor, visible: cursorShown, drawing: keyStroke, learned, stroke } = useKeyboardDrawing(sketch, drauu, canDraw)
-const sketchClass = computed(() => (canDraw.value ? [tools.cursor.value, 'touch-none'] : 'pointer-events-none'))
+const sketchClass = computed(() => (canDraw.value
+  ? [tools.cursor.value, 'touch-none']
+  : 'pointer-events-none'))
 
 useEventListener(sketch, 'touchmove', (event: TouchEvent) => {
   if (canDraw.value) event.preventDefault()
@@ -89,7 +98,9 @@ game.onMessage((msg) => {
 })
 
 function downloadDrawing() {
-  const blob = new Blob([drawingSvg(sketch.value?.innerHTML ?? '')], { type: 'image/svg+xml' })
+  const blob = new Blob([
+    drawingSvg(sketch.value?.innerHTML ?? ''),
+  ], { type: 'image/svg+xml' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -105,7 +116,9 @@ const activeCount = computed(() => state.value?.players.filter(p => p.connected 
 /** Unset while the room is too small to vote, which hides the player menu. */
 const kickRule = computed(() => (activeCount.value < MIN_PLAYERS_TO_VOTE_KICK
   ? undefined
-  : { needed: kickVotesNeeded(activeCount.value) }))
+  : {
+      needed: kickVotesNeeded(activeCount.value),
+    }))
 
 function voteKick(target: string, want: boolean) {
   game.send({ t: 'kick', target, want })
@@ -123,7 +136,9 @@ watch(phase, (now) => {
 }, { immediate: true })
 
 useHead({
-  title: computed(() => (canDraw.value ? t('title.drawing') : t('title.playing'))),
+  title: computed(() => (canDraw.value
+    ? t('title.drawing')
+    : t('title.playing'))),
   htmlAttrs: { class: 'overscroll-y-none' },
 })
 </script>

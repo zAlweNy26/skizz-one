@@ -19,7 +19,9 @@ const spoken = computed(() => {
   if (props.word) return props.word
   if (!props.hint) return t('header.hint')
   if (!props.hint.includes('_')) return props.hint
-  const words = props.hint.split(/\s+/).map(w => [...w].map(c => (c === '_' ? t('header.blank') : c)).join(' '))
+  const words = props.hint.split(/\s+/).map(w => [...w].map(c => (c === '_'
+    ? t('header.blank')
+    : c)).join(' '))
   return `${t('header.hint')}: ${words.join(', ')}`
 })
 
@@ -51,7 +53,9 @@ const turnKey = computed(() => `${props.state?.round ?? 0}:${props.state?.drawer
 
 const timerTone = computed(() => props.state?.paused
   ? 'warning'
-  : props.secondsLeft !== null && props.secondsLeft <= 10 ? 'error' : 'calm')
+  : props.secondsLeft !== null && props.secondsLeft <= 10
+    ? 'error'
+    : 'calm')
 
 /** Read out once, as the last ten seconds begin. */
 const lowTime = computed(() => props.state?.phase === 'drawing' && timerTone.value === 'error')

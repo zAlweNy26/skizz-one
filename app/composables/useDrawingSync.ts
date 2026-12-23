@@ -35,14 +35,18 @@ function toWireBrush(brush: Brush): WireBrush {
     arrowEnd: brush.arrowEnd,
     cornerRadius: brush.cornerRadius,
     // drauu's own word for no fill is `transparent`, which isn't a colour on the wire.
-    fill: isHexColor(brush.fill) ? brush.fill : undefined,
+    fill: isHexColor(brush.fill)
+      ? brush.fill
+      : undefined,
   }
 }
 
 /** A group styled the way drauu styles this brush's path. A colour that isn't one is left out. */
 function createStrokeGroup(brush: WireBrush): SVGGElement {
   const el = document.createElementNS(SVG_NS, 'g')
-  el.setAttribute('fill', isHexColor(brush.fill) ? brush.fill : 'transparent')
+  el.setAttribute('fill', isHexColor(brush.fill)
+    ? brush.fill
+    : 'transparent')
   if (isHexColor(brush.color)) el.setAttribute('stroke', brush.color)
   el.setAttribute('stroke-width', String(brush.size))
   el.setAttribute('stroke-linecap', 'round')
@@ -245,7 +249,9 @@ export function useDrawingSync(
   /** Swap the preview for the real node, keeping its place in the stack. */
   function finishStroke(id: string, stroke: RemoteStroke) {
     strokes.delete(id)
-    const node = stroke.commit != null ? parseSvgElement(stroke.commit) : null
+    const node = stroke.commit != null
+      ? parseSvgElement(stroke.commit)
+      : null
     if (stroke.node && node) stroke.node.replaceWith(node)
     else if (node) canvasEl()?.appendChild(node)
     else stroke.node?.remove()
@@ -273,7 +279,9 @@ export function useDrawingSync(
     strokes.set(msg.id, {
       brush: msg.brush,
       node: null,
-      playback: freehand ? new StrokePlayback() : null,
+      playback: freehand
+        ? new StrokePlayback()
+        : null,
       path: freehand
         ? new ChunkedDrawPath(msg.brush.dasharray ? Infinity : undefined)
         : null,

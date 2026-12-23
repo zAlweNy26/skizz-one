@@ -40,7 +40,10 @@ async function pauseCountdown(room: Room) {
   const s = room.state
   if (!s.alarmKind || !PAUSABLE_PHASES.includes(s.phase)) return
 
-  s.pause = { kind: s.alarmKind, remainingMs: remainingMs(s) }
+  s.pause = {
+    kind: s.alarmKind,
+    remainingMs: remainingMs(s),
+  }
   s.endsAt = null
   await clearAlarm(room)
   room.log('warning', 'paused')

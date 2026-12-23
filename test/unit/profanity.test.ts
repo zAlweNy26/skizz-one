@@ -8,7 +8,16 @@ describe('profanity', () => {
   })
 
   it('sees through case, accents, stretching and look-alike characters', () => {
-    for (const text of ['SHIT', 'shiiiit', 'sh1t', '$hit', 'stronzò', 'a$$hole', 'cazzzzo', 'b00bs'])
+    for (const text of [
+      'SHIT',
+      'shiiiit',
+      'sh1t',
+      '$hit',
+      'stronzò',
+      'a$$hole',
+      'cazzzzo',
+      'b00bs',
+    ])
       expect(isProfane(text), text).toBe(true)
   })
 
@@ -22,8 +31,26 @@ describe('profanity', () => {
   })
 
   it('leaves names and words that contain or resemble a blocked one alone', () => {
-    for (const text of ['Scunthorpe', 'Dick Smith', 'Regina', 'Cassandra', 'Glasshopper', 'class', 'as', 'assassin',
-      'cocktail', 'cazzuola', 'shitake', 'culinary', 'figaro', 'cumulative', 'therapist', 'analisi', 'pesce', 'shhh'])
+    for (const text of [
+      'Scunthorpe',
+      'Dick Smith',
+      'Regina',
+      'Cassandra',
+      'Glasshopper',
+      'class',
+      'as',
+      'assassin',
+      'cocktail',
+      'cazzuola',
+      'shitake',
+      'culinary',
+      'figaro',
+      'cumulative',
+      'therapist',
+      'analisi',
+      'pesce',
+      'shhh',
+    ])
       expect(isProfane(text), text).toBe(false)
   })
 

@@ -32,7 +32,9 @@ export async function armRound(room: Room) {
   const s = room.state
   const total = drawMs(s)
   const remaining = remainingMs(s)
-  const budget = s.word ? hintBudget(s.word, s.hints) : 0
+  const budget = s.word
+    ? hintBudget(s.word, s.hints)
+    : 0
 
   let wait = remaining
   if (s.revealed.length < budget) {
@@ -52,7 +54,9 @@ function revealDueHints(room: Room) {
 
   let revealedAny = false
   while (s.revealed.length < budget && elapsed >= hintRevealAt(s.revealed.length + 1, total, budget)) {
-    const hidden = [...s.word].flatMap((c, i) => (/\s/.test(c) || s.revealed.includes(i) ? [] : [i]))
+    const hidden = [...s.word].flatMap((c, i) => (/\s/.test(c) || s.revealed.includes(i)
+      ? []
+      : [i]))
     s.revealed.push(hidden[Math.floor(Math.random() * hidden.length)]!)
     revealedAny = true
   }
@@ -118,7 +122,9 @@ export async function startTurn(room: Room) {
   const next = nextDrawerIndex(room)
   if (next === null) return
 
-  const round = next <= s.turnIndex || s.turnIndex === -1 ? s.round + 1 : s.round
+  const round = next <= s.turnIndex || s.turnIndex === -1
+    ? s.round + 1
+    : s.round
   if (round > s.totalRounds) return finishGame(room, true)
 
   s.round = round
@@ -157,7 +163,10 @@ export async function reroll(room: Room, playerId: string) {
   const s = room.state
   if (s.phase !== 'choosing' || playerId !== s.drawerId || s.rerolled || s.pause) return
 
-  s.choices = pickWords(s.language, WORD_CHOICES, [...s.usedWords, ...s.choices], s.customWords)
+  s.choices = pickWords(s.language, WORD_CHOICES, [
+    ...s.usedWords,
+    ...s.choices,
+  ], s.customWords)
   s.rerolled = true
   await room.save()
   for (const conn of room.connectionsOf(playerId)) sendChoices(room, conn)
@@ -187,7 +196,13 @@ async function beginDrawing(room: Room, word: string) {
   await armRound(room)
   await room.save()
 
-  const turn = { t: 'turn', drawerId: s.drawerId, round: s.round, endsAt: s.endsAt, hint: maskWord(word) } as const
+  const turn = {
+    t: 'turn',
+    drawerId: s.drawerId,
+    round: s.round,
+    endsAt: s.endsAt,
+    hint: maskWord(word),
+  } as const
   const drawerConnections = room.connectionsOf(s.drawerId)
   room.broadcast(turn, drawerConnections.map(c => c.id))
   for (const conn of drawerConnections) room.send(conn, { ...turn, word })
@@ -212,12 +227,16 @@ export async function endRoundIfEveryoneGuessed(room: Room) {
 export async function endRound(room: Room, reason: TurnEnd) {
   const s = room.state
   const word = s.word ?? ''
-  const remaining = s.endsAt === null ? (s.pausedMs ?? 0) : Math.max(0, s.endsAt - Date.now())
+  const remaining = s.endsAt === null
+    ? (s.pausedMs ?? 0)
+    : Math.max(0, s.endsAt - Date.now())
   room.track({
     event: 'turn_ended',
     language: s.language,
     reason,
-    word: WORDS[s.language].includes(word) ? word : '',
+    word: WORDS[s.language].includes(word)
+      ? word
+      : '',
     guessers: s.order.filter(id => id !== s.drawerId && s.players[id]?.connected).length,
     correct: Object.values(s.players).filter(p => p.guessed).length,
     ms: drawMs(s) - remaining,
@@ -234,7 +253,11 @@ export async function endRound(room: Room, reason: TurnEnd) {
   await setAlarm(room, 'intermission', INTERMISSION_MS)
   await room.save()
 
-  room.broadcast({ t: 'roundEnd', word, state: publicState(s, room.name) })
+  room.broadcast({
+    t: 'roundEnd',
+    word,
+    state: publicState(s, room.name),
+  })
 }
 
 function closeReactions(s: RoomState) {

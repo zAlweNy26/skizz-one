@@ -14,17 +14,28 @@ export default antfu({
   rules: {
     'node/prefer-global/process': 'off',
     'vue/first-attribute-linebreak': 'off',
-    'vue/v-on-event-hyphenation': ['error', 'never', { autofix: true }],
+    'vue/v-on-event-hyphenation': [
+      'error',
+      'never',
+      { autofix: true },
+    ],
     'vue/attribute-hyphenation': ['error', 'never'],
     'ts/no-explicit-any': 'error',
-    'style/brace-style': ['error', '1tbs', { allowSingleLine: true }],
-    'style/max-len': ['warn', {
-      code: 120,
-      ignoreUrls: true,
-      ignoreStrings: true,
-      ignoreTemplateLiterals: true,
-      ignoreRegExpLiterals: true,
-    }],
+    'style/brace-style': [
+      'error',
+      '1tbs',
+      { allowSingleLine: true },
+    ],
+    'style/max-len': [
+      'warn',
+      {
+        code: 120,
+        ignoreUrls: true,
+        ignoreStrings: true,
+        ignoreTemplateLiterals: true,
+        ignoreRegExpLiterals: true,
+      },
+    ],
     'array-bracket-spacing': 'off',
     'unused-imports/no-unused-vars': 'warn',
     'unused-imports/no-unused-imports': 'warn',
@@ -42,6 +53,11 @@ export default antfu({
   plugins: { shadcn },
   rules: {
     'shadcn/no-unknown-classes': 'error',
-    'shadcn/no-arbitrary-values': ['error', { allow: ['layout'] }],
+    'shadcn/no-arbitrary-values': [
+      'error',
+      {
+        allow: ['layout'],
+      },
+    ],
   },
 })

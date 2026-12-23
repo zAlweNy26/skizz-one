@@ -38,13 +38,22 @@ export function dataPoint(room: string, e: GameEvent): AnalyticsEngineDataPoint 
     case 'game_started':
       return {
         indexes: [room],
-        blobs: [e.event, e.language, e.public ? 'public' : 'private', e.rematch ? 'rematch' : 'first'],
+        blobs: [
+          e.event,
+          e.language,
+          e.public ? 'public' : 'private',
+          e.rematch ? 'rematch' : 'first',
+        ],
         doubles: [e.players, e.rounds, e.drawTime],
       }
     case 'game_finished':
       return {
         indexes: [room],
-        blobs: [e.event, e.language, e.completed ? 'completed' : 'abandoned'],
+        blobs: [
+          e.event,
+          e.language,
+          e.completed ? 'completed' : 'abandoned',
+        ],
         doubles: [e.players, e.rounds, e.ms],
       }
     case 'turn_ended':

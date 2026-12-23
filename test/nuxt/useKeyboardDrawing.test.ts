@@ -14,7 +14,9 @@ afterEach(() => {
 /** The canvas, with the pointer events drauu would hear. */
 async function setup({ drawer = true, mode = 'stylus' as Brush['mode'] } = {}) {
   const canDraw = ref(drawer)
-  const model = mode === 'eraseLine' ? new EraserModel({} as never) : null
+  const model = mode === 'eraseLine'
+    ? new EraserModel({} as never)
+    : null
   const drauu = {
     brush: ref<Brush>({ mode, color: '#ef130b', size: 16 }),
     cancel: vi.fn(),
@@ -42,11 +44,25 @@ async function setup({ drawer = true, mode = 'stylus' as Brush['mode'] } = {}) {
   })
 
   function press(key: string, init: KeyboardEventInit = {}) {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    })
     el.dispatchEvent(event)
     return event
   }
-  return { ...keys, el, press, heard, types: () => heard.map(([type]) => type), canDraw, drauu, model }
+  return {
+    ...keys,
+    el,
+    press,
+    heard,
+    types: () => heard.map(([type]) => type),
+    canDraw,
+    drauu,
+    model,
+  }
 }
 
 describe('useKeyboardDrawing', () => {
@@ -79,7 +95,11 @@ describe('useKeyboardDrawing', () => {
     press('ArrowRight')
     press(key)
     expect(drawing.value).toBe(false)
-    expect(heard).toEqual([['pointerdown', 800, 600], ['pointermove', 832, 600], ['pointerup', 832, 600]])
+    expect(heard).toEqual([
+      ['pointerdown', 800, 600],
+      ['pointermove', 832, 600],
+      ['pointerup', 832, 600],
+    ])
   })
 
   it('takes a held key as one press', async () => {
@@ -112,7 +132,10 @@ describe('useKeyboardDrawing', () => {
     const { press, model } = await setup({ mode: 'eraseLine' })
     const undo = vi.fn()
     // The model hands over what it erased once; drauu commits whatever it still holds when the pointer lifts.
-    let erased: ReturnType<EraserModel['onEnd']> = { undo, redo: vi.fn() }
+    let erased: ReturnType<EraserModel['onEnd']> = {
+      undo,
+      redo: vi.fn(),
+    }
     vi.spyOn(model!, 'onEnd').mockImplementation(() => {
       const operation = erased
       erased = undefined
@@ -165,7 +188,9 @@ describe('useKeyboardDrawing', () => {
   it.each(['blur', 'pointerdown'])('ends the stroke and hides the cursor on %s', async (type) => {
     const { el, drawing, visible, press, types } = await setup()
     press(' ')
-    el.dispatchEvent(type === 'blur' ? new FocusEvent(type) : new PointerEvent(type, { pointerId: 1 }))
+    el.dispatchEvent(type === 'blur'
+      ? new FocusEvent(type)
+      : new PointerEvent(type, { pointerId: 1 }))
     expect(drawing.value).toBe(false)
     expect(visible.value).toBe(false)
     expect(types()).toEqual(['pointerdown', 'pointerup'])

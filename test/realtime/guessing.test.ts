@@ -20,7 +20,10 @@ describe('guessing', () => {
     expect(carol!.last('chat')?.text).toBe('definitely not it')
 
     await bob!.send({ t: 'guess', text: `${word}x` })
-    expect(bob!.last('log')).toMatchObject({ key: 'close', params: { text: `${word}x` } })
+    expect(bob!.last('log')).toMatchObject({
+      key: 'close',
+      params: { text: `${word}x` },
+    })
     expect(carol!.logs).not.toContain('close')
   })
 
@@ -47,7 +50,9 @@ describe('guessing', () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
     const { guessers: [bob], word } = await startDrawing(players)
-    const sloppy = `  ${[...word].map((c, i) => (i % 2 ? c.toUpperCase() : c)).join('').replace(/e/g, 'é')}  `
+    const sloppy = `  ${[...word].map((c, i) => (i % 2
+      ? c.toUpperCase()
+      : c)).join('').replace(/e/g, 'é')}  `
     await bob!.send({ t: 'guess', text: sloppy })
     expect(bob!.state!.players.find(p => p.id === bob!.id)!.guessed).toBe(true)
   })
@@ -139,7 +144,10 @@ describe('hints', () => {
   it('reveals nothing when hints are off', async () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
-    await players[0].send({ t: 'settings', settings: { hints: 0 } })
+    await players[0].send({
+      t: 'settings',
+      settings: { hints: 0 },
+    })
     await startDrawing(players)
     await world.advance(DRAW_MS - 1)
     expect(shown(players[1].state!.hint)).toBe(0)
@@ -171,7 +179,10 @@ describe('reactions', () => {
     const players = await seat(world, 'Alice', 'Bob', 'Carol')
     const [alice] = players
     vi.spyOn(Math, 'random').mockReturnValue(0)
-    await alice.send({ t: 'settings', settings: { totalRounds: 2 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 2 },
+    })
     const { drawer, guessers } = await startDrawing(players)
     for (const g of guessers) await g.send({ t: 'react', reaction: 'like' })
     await world.advance(DRAW_MS * 10)
@@ -204,7 +215,10 @@ describe('reactions', () => {
     const players = await seat(world, 'Alice', 'Bob', 'Carol')
     const [alice] = players
     vi.spyOn(Math, 'random').mockReturnValue(0)
-    await alice.send({ t: 'settings', settings: { totalRounds: 1 } })
+    await alice.send({
+      t: 'settings',
+      settings: { totalRounds: 1 },
+    })
     const { drawer, guessers } = await startDrawing(players)
     await world.advance(DRAW_MS)
     for (const g of guessers) await g.send({ t: 'react', reaction: 'like' })

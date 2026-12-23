@@ -33,7 +33,11 @@ export default defineConfig({
           include: ['test/realtime/*.{test,spec}.ts'],
           environment: 'node',
           setupFiles: ['test/realtime/setup.ts'],
-          server: { deps: { inline: ['partyserver'] } },
+          server: {
+            deps: {
+              inline: ['partyserver'],
+            },
+          },
         },
       },
       await defineVitestProject({

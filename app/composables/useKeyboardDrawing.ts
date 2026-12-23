@@ -42,7 +42,12 @@ export function useKeyboardDrawing(
     const matrix = sketch.value?.getScreenCTM()
     if (!matrix) return
     const { x, y } = new DOMPoint(cursor.value.x, cursor.value.y).matrixTransform(matrix)
-    const init = { pointerId: KEYBOARD_POINTER, clientX: x, clientY: y, cancelable: true }
+    const init = {
+      pointerId: KEYBOARD_POINTER,
+      clientX: x,
+      clientY: y,
+      cancelable: true,
+    }
     target?.dispatchEvent(new PointerEvent(type, init))
   }
 
@@ -75,7 +80,10 @@ export function useKeyboardDrawing(
   }
 
   function move([x, y]: readonly [x: number, y: number]) {
-    cursor.value = { x: step(cursor.value.x, x, CANVAS_WIDTH), y: step(cursor.value.y, y, CANVAS_HEIGHT) }
+    cursor.value = {
+      x: step(cursor.value.x, x, CANVAS_WIDTH),
+      y: step(cursor.value.y, y, CANVAS_HEIGHT),
+    }
     if (drawing.value) point('pointermove', window)
   }
 
@@ -85,7 +93,11 @@ export function useKeyboardDrawing(
     const toggles = event.key === ' ' || event.key === 'Enter'
     if (arrow) move(arrow)
     else if (toggles) {
-      if (!event.repeat) drawing.value ? finish() : start()
+      if (!event.repeat) {
+        drawing.value
+          ? finish()
+          : start()
+      }
     } else if (event.key === 'Escape') {
       if (drawing.value) cancel()
       return
@@ -119,5 +131,11 @@ export function useKeyboardDrawing(
     stroke.value = null
   }, { flush: 'sync' })
 
-  return { cursor, visible, drawing, learned, stroke }
+  return {
+    cursor,
+    visible,
+    drawing,
+    learned,
+    stroke,
+  }
 }

@@ -67,18 +67,58 @@ describe('drawing messages the room refuses', () => {
     for (const msg of [
       { t: 'strokeStart', id: 's1' },
       { t: 'strokeStart', id: 7, brush },
-      { t: 'strokeStart', id: 'x'.repeat(65), brush },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, size: '16' } },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, dasharray: 4 } },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, color: 'red' } },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, color: 'url(#x)' } },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, fill: 'url(https://example.com/x)' } },
-      { t: 'strokeStart', id: 's1', brush: { ...brush, fill: 'transparent' } },
+      {
+        t: 'strokeStart',
+        id: 'x'.repeat(65),
+        brush,
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, size: '16' },
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, dasharray: 4 },
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, color: 'red' },
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, color: 'url(#x)' },
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, fill: 'url(https://example.com/x)' },
+      },
+      {
+        t: 'strokeStart',
+        id: 's1',
+        brush: { ...brush, fill: 'transparent' },
+      },
       { t: 'draw', id: 's1', pts: 'nope' },
       { t: 'draw', id: 's1', pts: [] },
-      { t: 'draw', id: 's1', pts: [1, 2] },
-      { t: 'draw', id: 's1', pts: [1, 2, null] },
-      { t: 'draw', id: 's1', pts: Array.from({ length: 60_000 }).fill(1) },
+      {
+        t: 'draw',
+        id: 's1',
+        pts: [1, 2],
+      },
+      {
+        t: 'draw',
+        id: 's1',
+        pts: [1, 2, null],
+      },
+      {
+        t: 'draw',
+        id: 's1',
+        pts: Array.from({ length: 60_000 }).fill(1),
+      },
     ]) await drawer.sendUntyped(msg)
     expect(bob!.messages).toEqual([])
   })
@@ -86,11 +126,21 @@ describe('drawing messages the room refuses', () => {
   it('limits how fast the drawer can send them', async () => {
     const world = createWorld()
     const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
-    for (let i = 0; i < 400; i++) await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    for (let i = 0; i < 400; i++) {
+      await drawer.send({
+        t: 'draw',
+        id: 's1',
+        pts: [1, 2, 3],
+      })
+    }
     expect(bob!.all('draw')).toHaveLength(300)
 
     await world.advance(1_000)
-    await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    await drawer.send({
+      t: 'draw',
+      id: 's1',
+      pts: [1, 2, 3],
+    })
     expect(bob!.all('draw')).toHaveLength(301)
   })
 
@@ -115,12 +165,20 @@ describe('drawing messages the room refuses', () => {
     const world = createWorld()
     const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
     const parse = vi.spyOn(JSON, 'parse')
-    await bob!.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    await bob!.send({
+      t: 'draw',
+      id: 's1',
+      pts: [1, 2, 3],
+    })
     expect(parse).not.toHaveBeenCalled()
 
     for (let i = 0; i < 300; i++) await drawer.sendUntyped({ t: 'draw' })
     parse.mockClear()
-    await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    await drawer.send({
+      t: 'draw',
+      id: 's1',
+      pts: [1, 2, 3],
+    })
     expect(parse).not.toHaveBeenCalled()
   })
 
@@ -176,7 +234,9 @@ describe('sanitising', () => {
 
     expect(bob!.all('commit')).toEqual([])
     expect(bob!.all('canvas')).toEqual([])
-    expect(bob!.all('cancelStroke')).toEqual([{ t: 'cancelStroke', id: 'huge' }])
+    expect(bob!.all('cancelStroke')).toEqual([
+      { t: 'cancelStroke', id: 'huge' },
+    ])
     expect(drawer.last('canvas')?.svg).toBe(STROKE)
     expect(drawer.logs).toEqual(['canvasFull'])
   })
@@ -240,7 +300,10 @@ describe('turn rules', () => {
   it('applies the room\'s own rules to every turn', async () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
-    await players[0].send({ t: 'settings', settings: { noUndo: true, noEraser: true, colorLimit: 3 } })
+    await players[0].send({
+      t: 'settings',
+      settings: { noUndo: true, noEraser: true, colorLimit: 3 },
+    })
     await startDrawing(players)
 
     const { rules } = players[1].state!
@@ -253,7 +316,10 @@ describe('turn rules', () => {
   it('ignores a colour limit it does not offer', async () => {
     const world = createWorld()
     const [alice] = await seat(world, 'Alice', 'Bob')
-    await alice.send({ t: 'settings', settings: { colorLimit: 4 } })
+    await alice.send({
+      t: 'settings',
+      settings: { colorLimit: 4 },
+    })
     expect(COLOR_LIMITS).not.toContain(4)
     expect(alice.state!.colorLimit).toBe(0)
   })
@@ -261,19 +327,28 @@ describe('turn rules', () => {
   it('draws one random rule per turn under chaos, and says which', async () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
-    await players[0].send({ t: 'settings', settings: { chaos: true } })
+    await players[0].send({
+      t: 'settings',
+      settings: { chaos: true },
+    })
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     await startDrawing(players)
 
     expect(players[1].state!.rules.colors.length).toBeGreaterThan(0)
     expect(players[1].state!.rules).toMatchObject({ noUndo: false, noEraser: false })
-    expect(players[1].last('log')).toMatchObject({ key: 'chaosColors', params: { n: players[1].state!.rules.colors.length } })
+    expect(players[1].last('log')).toMatchObject({
+      key: 'chaosColors',
+      params: { n: players[1].state!.rules.colors.length },
+    })
   })
 
   it('lifts the rules once the turn is over', async () => {
     const world = createWorld()
     const players = await seat(world, 'Alice', 'Bob')
-    await players[0].send({ t: 'settings', settings: { noUndo: true } })
+    await players[0].send({
+      t: 'settings',
+      settings: { noUndo: true },
+    })
     const { guessers: [bob], word } = await startDrawing(players)
     await bob!.send({ t: 'guess', text: word })
     await world.advance(5_000)

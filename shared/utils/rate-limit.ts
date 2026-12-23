@@ -13,7 +13,12 @@ export class RateLimiter {
     const bucket = this.#buckets.get(key) ?? { tokens: this.burst, at: now }
     const tokens = Math.min(this.burst, bucket.tokens + (now - bucket.at) / this.refillMs)
     const allowed = tokens >= 1
-    this.#buckets.set(key, { tokens: allowed ? tokens - 1 : tokens, at: now })
+    this.#buckets.set(key, {
+      tokens: allowed
+        ? tokens - 1
+        : tokens,
+      at: now,
+    })
     return allowed
   }
 

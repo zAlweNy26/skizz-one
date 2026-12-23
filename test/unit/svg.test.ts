@@ -45,7 +45,10 @@ describe('sanitizeSvg', () => {
     ['mismatched tags', '<g></path>'],
     ['a comment', '<!-- x --><path d="M0 0"/>'],
     ['an uppercase element', '<PATH d="M0 0"/>'],
-    ['not a string', { svg: '<path/>' }],
+    [
+      'not a string',
+      { svg: '<path/>' },
+    ],
   ])('rejects %s', (_, markup) => {
     expect(sanitizeSvg(markup)).toBeNull()
   })

@@ -16,24 +16,73 @@ const isDesktop = useIsDesktop()
 
 const ruleBadges = computed(() => {
   const s = props.state
-  if (s.chaos) return [{ icon: 'i-lucide-dices', label: t('settings.chaos') }]
+  if (s.chaos) {
+    return [
+      {
+        icon: 'i-lucide-dices',
+        label: t('settings.chaos'),
+      },
+    ]
+  }
   return [
-    ...(s.noUndo ? [{ icon: 'i-lucide-undo-2', label: t('settings.noUndo') }] : []),
-    ...(s.noEraser ? [{ icon: 'i-lucide-eraser', label: t('settings.noEraser') }] : []),
-    ...(s.colorLimit ? [{ icon: 'i-lucide-palette', label: t('settings.colorCount', s.colorLimit) }] : []),
+    ...(s.noUndo
+      ? [
+          {
+            icon: 'i-lucide-undo-2',
+            label: t('settings.noUndo'),
+          },
+        ]
+      : []),
+    ...(s.noEraser
+      ? [
+          {
+            icon: 'i-lucide-eraser',
+            label: t('settings.noEraser'),
+          },
+        ]
+      : []),
+    ...(s.colorLimit
+      ? [
+          {
+            icon: 'i-lucide-palette',
+            label: t('settings.colorCount', s.colorLimit),
+          },
+        ]
+      : []),
   ]
 })
 
 const summary = computed(() => {
   const s = props.state
   return [
-    ...(s.public ? [{ icon: 'i-lucide-globe', label: t('settings.publicBadge') }] : []),
+    ...(s.public
+      ? [
+          {
+            icon: 'i-lucide-globe',
+            label: t('settings.publicBadge'),
+          },
+        ]
+      : []),
     { icon: 'i-lucide-languages', label: LANGUAGES[s.language] },
-    { icon: 'i-lucide-timer', label: t('settings.seconds', { n: s.drawTime }) },
-    { icon: 'i-lucide-repeat', label: t('settings.roundCount', s.totalRounds) },
-    { icon: 'i-lucide-lightbulb', label: t('settings.hintCount', s.hints) },
+    {
+      icon: 'i-lucide-timer',
+      label: t('settings.seconds', { n: s.drawTime }),
+    },
+    {
+      icon: 'i-lucide-repeat',
+      label: t('settings.roundCount', s.totalRounds),
+    },
+    {
+      icon: 'i-lucide-lightbulb',
+      label: t('settings.hintCount', s.hints),
+    },
     ...(s.customWordCount
-      ? [{ icon: 'i-lucide-list-plus', label: t('settings.customWordTotal', s.customWordCount) }]
+      ? [
+          {
+            icon: 'i-lucide-list-plus',
+            label: t('settings.customWordTotal', s.customWordCount),
+          },
+        ]
       : []),
     ...ruleBadges.value,
   ]

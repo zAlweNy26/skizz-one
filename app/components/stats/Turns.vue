@@ -18,7 +18,14 @@ const max = computed(() => Math.max(props.stats.totalTurns, 1))
 const rows = computed(() => TURN_ENDS.map((reason) => {
   const turns = props.stats.turns[reason]
   const total = props.stats.totalTurns
-  return { reason, turns, icon: TURN_ICONS[reason], share: share(total ? turns / total : null) }
+  return {
+    reason,
+    turns,
+    icon: TURN_ICONS[reason],
+    share: share(total
+      ? turns / total
+      : null),
+  }
 }))
 </script>
 

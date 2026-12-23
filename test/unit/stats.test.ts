@@ -16,10 +16,34 @@ const rows = {
     { reason: 'drawerGone', turns: 1 },
   ],
   words: [
-    { language: 'en', word: 'cat', turns: 4, guessers: 12, correct: 12 },
-    { language: 'en', word: 'volcano', turns: 3, guessers: 9, correct: 1 },
-    { language: 'it', word: 'gatto', turns: 5, guessers: 10, correct: 6 },
-    { language: 'en', word: 'rare', turns: 2, guessers: 6, correct: 0 },
+    {
+      language: 'en',
+      word: 'cat',
+      turns: 4,
+      guessers: 12,
+      correct: 12,
+    },
+    {
+      language: 'en',
+      word: 'volcano',
+      turns: 3,
+      guessers: 9,
+      correct: 1,
+    },
+    {
+      language: 'it',
+      word: 'gatto',
+      turns: 5,
+      guessers: 10,
+      correct: 6,
+    },
+    {
+      language: 'en',
+      word: 'rare',
+      turns: 2,
+      guessers: 6,
+      correct: 0,
+    },
   ],
 }
 
@@ -32,7 +56,12 @@ describe('summarizeStats', () => {
       completedShare: 5 / 8,
       avgPlayers: 3.8,
       avgMinutes: 12,
-      turns: { guessed: 30, timeUp: 9, drawerGone: 1, drawerKicked: 0 },
+      turns: {
+        guessed: 30,
+        timeUp: 9,
+        drawerGone: 1,
+        drawerKicked: 0,
+      },
       totalTurns: 40,
     })
   })
@@ -41,11 +70,21 @@ describe('summarizeStats', () => {
     const stats = summarizeStats(rows)
     expect(stats.hardest.map(w => w.word)).toEqual(['volcano', 'gatto', 'cat'])
     expect(stats.easiest.map(w => w.word)).toEqual(['cat', 'gatto', 'volcano'])
-    expect(stats.hardest[0]).toEqual({ language: 'en', word: 'volcano', turns: 3, guessedShare: 1 / 9 })
+    expect(stats.hardest[0]).toEqual({
+      language: 'en',
+      word: 'volcano',
+      turns: 3,
+      guessedShare: 1 / 9,
+    })
   })
 
   it('has nothing to divide by when nothing happened', () => {
-    const stats = summarizeStats({ started: [], finished: [], turns: [], words: [] })
+    const stats = summarizeStats({
+      started: [],
+      finished: [],
+      turns: [],
+      words: [],
+    })
     expect(stats).toMatchObject({
       games: 0,
       rematchRate: null,

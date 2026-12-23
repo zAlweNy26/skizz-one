@@ -6,7 +6,9 @@ import { MAX_REPORT_BYTES } from '#shared/utils/reports'
 const event = {} as H3Event
 
 function request(body: string | undefined, length = body?.length) {
-  vi.stubGlobal('getRequestHeader', () => (length === undefined ? undefined : String(length)))
+  vi.stubGlobal('getRequestHeader', () => (length === undefined
+    ? undefined
+    : String(length)))
   vi.stubGlobal('readRawBody', async () => body)
 }
 
@@ -80,7 +82,10 @@ describe('the error report endpoint', () => {
   it('takes reports until an address has sent too many', async () => {
     const statuses: number[] = []
     for (let i = 0; i < 11; i++) statuses.push(await post('203.0.113.3'))
-    expect(statuses).toEqual([...Array.from({ length: 10 }).fill(204), 429])
+    expect(statuses).toEqual([
+      ...Array.from({ length: 10 }).fill(204),
+      429,
+    ])
   })
 })
 

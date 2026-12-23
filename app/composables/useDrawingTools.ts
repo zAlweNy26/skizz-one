@@ -4,9 +4,27 @@ import type { TurnRules } from '#shared/utils/protocol'
 import { PALETTE } from '#shared/utils/protocol'
 
 const MODE_TOOLS = [
-  { key: 'B', mode: 'draw', icon: 'i-lucide-paintbrush', label: 'canvas.tools.draw', cursor: 'cursor-pencil' },
-  { key: 'F', mode: 'bucket', icon: 'i-lucide-paint-bucket', label: 'canvas.tools.bucket', cursor: 'cursor-bucket' },
-  { key: 'E', mode: 'eraseLine', icon: 'i-lucide-eraser', label: 'canvas.tools.eraseLine', cursor: 'cursor-eraser' },
+  {
+    key: 'B',
+    mode: 'draw',
+    icon: 'i-lucide-paintbrush',
+    label: 'canvas.tools.draw',
+    cursor: 'cursor-pencil',
+  },
+  {
+    key: 'F',
+    mode: 'bucket',
+    icon: 'i-lucide-paint-bucket',
+    label: 'canvas.tools.bucket',
+    cursor: 'cursor-bucket',
+  },
+  {
+    key: 'E',
+    mode: 'eraseLine',
+    icon: 'i-lucide-eraser',
+    label: 'canvas.tools.eraseLine',
+    cursor: 'cursor-eraser',
+  },
 ] as const
 
 export type ToolMode = typeof MODE_TOOLS[number]['mode']
@@ -57,15 +75,38 @@ export function useDrawingTools(
     edit(clear, true)
   }
 
-  const modes = computed(() => (noEraser.value ? MODE_TOOLS.filter(tool => tool.mode !== 'eraseLine') : MODE_TOOLS))
+  const modes = computed(() => (noEraser.value
+    ? MODE_TOOLS.filter(tool => tool.mode !== 'eraseLine')
+    : MODE_TOOLS))
   const cursor = computed(() => MODE_TOOLS.find(tool => tool.mode === brush.value.mode)?.cursor ?? 'cursor-pencil')
 
   const actions = computed(() => noUndo.value
     ? []
     : [
-        { key: 'U', icon: 'i-lucide-undo-2', label: 'canvas.tools.undo', color: 'neutral', disabled: !canUndo.value, run: () => edit(undo, canUndo.value) },
-        { key: 'R', icon: 'i-lucide-redo-2', label: 'canvas.tools.redo', color: 'neutral', disabled: !canRedo.value, run: () => edit(redo, canRedo.value) },
-        { key: 'D', icon: 'i-lucide-trash-2', label: 'canvas.tools.clear', color: 'error', disabled: false, run: askClear },
+        {
+          key: 'U',
+          icon: 'i-lucide-undo-2',
+          label: 'canvas.tools.undo',
+          color: 'neutral',
+          disabled: !canUndo.value,
+          run: () => edit(undo, canUndo.value),
+        },
+        {
+          key: 'R',
+          icon: 'i-lucide-redo-2',
+          label: 'canvas.tools.redo',
+          color: 'neutral',
+          disabled: !canRedo.value,
+          run: () => edit(redo, canRedo.value),
+        },
+        {
+          key: 'D',
+          icon: 'i-lucide-trash-2',
+          label: 'canvas.tools.clear',
+          color: 'error',
+          disabled: false,
+          run: askClear,
+        },
       ] as const)
 
   const activeElement = useActiveElement()
@@ -82,5 +123,14 @@ export function useDrawingTools(
       }
     : {})))
 
-  return { brush: brush as Ref<Brush>, colors, modes, actions, cursor, confirmingClear, selectMode, clearCanvas }
+  return {
+    brush: brush as Ref<Brush>,
+    colors,
+    modes,
+    actions,
+    cursor,
+    confirmingClear,
+    selectMode,
+    clearCanvas,
+  }
 }

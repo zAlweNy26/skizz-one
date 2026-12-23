@@ -43,7 +43,12 @@ function enter(room: string, isPublic = false) {
   if (!nameOk.value || !room) return
   nickname.value = trimmedName.value
   if (!joinedRooms.value.includes(room)) joinedRooms.value.push(room)
-  return navigateTo({ path: `/room/${encodeURIComponent(room)}`, query: isPublic ? { public: '1' } : undefined })
+  return navigateTo({
+    path: `/room/${encodeURIComponent(room)}`,
+    query: isPublic
+      ? { public: '1' }
+      : undefined,
+  })
 }
 
 function createRoom(isPublic = false) {
@@ -55,22 +60,44 @@ async function quickPlay() {
   const { id } = await $fetch<QuickPlayPick>(`${window.location.protocol}//${host}/parties/lobby/global`, {
     timeout: LOBBY_WAIT_MS,
   }).catch(() => ({ id: null }))
-  return id ? enter(id) : createRoom(true)
+  return id
+    ? enter(id)
+    : createRoom(true)
 }
 
 const footerLinks = computed(() => [
-  { label: t('home.terms'), to: '/terms' },
-  { label: t('home.changelog'), to: '/changelog' },
-  { label: t('home.stats'), to: '/stats' },
-  { label: t('home.credits'), to: '/credits' },
+  {
+    label: t('home.terms'),
+    to: '/terms',
+  },
+  {
+    label: t('home.changelog'),
+    to: '/changelog',
+  },
+  {
+    label: t('home.stats'),
+    to: '/stats',
+  },
+  {
+    label: t('home.credits'),
+    to: '/credits',
+  },
 ])
 
-useHead({ title: () => t('seo.title'), titleTemplate: null })
+useHead({
+  title: () => t('seo.title'),
+  titleTemplate: null,
+})
 useSeoMeta({
   description: () => t('seo.description'),
   ogTitle: () => t('seo.title'),
   ogDescription: () => t('seo.description'),
-  ogImage: { url: 'https://skizz.app/og-image.png', width: 1200, height: 630, alt: 'SkizzOne' },
+  ogImage: {
+    url: 'https://skizz.app/og-image.png',
+    width: 1200,
+    height: 630,
+    alt: 'SkizzOne',
+  },
   twitterCard: 'summary_large_image',
 })
 

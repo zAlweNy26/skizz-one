@@ -32,7 +32,10 @@ class FakeAudioContext {
   }
 
   createGain() {
-    return { gain: { value: 1 }, connect: () => {} }
+    return {
+      gain: { value: 1 },
+      connect: () => {},
+    }
   }
 
   createBufferSource() {
@@ -48,10 +51,33 @@ class FakeAudioContext {
 
 function state(extra: Partial<GameState>): GameState {
   return {
-    id: 'r', phase: 'lobby', round: 1, totalRounds: 3, language: 'en', drawTime: 80, hints: 2, customWordCount: 0,
-    hostId: null, drawerId: null, endsAt: null, hint: '', players: [], paused: false, pauseVotes: [],
-    remainingMs: null, reactions: {}, reactionsFor: null, kickVotes: {}, awards: [], public: false, noUndo: false,
-    noEraser: false, colorLimit: 0, chaos: false, rules: { noUndo: false, noEraser: false, colors: [] }, ...extra,
+    id: 'r',
+    phase: 'lobby',
+    round: 1,
+    totalRounds: 3,
+    language: 'en',
+    drawTime: 80,
+    hints: 2,
+    customWordCount: 0,
+    hostId: null,
+    drawerId: null,
+    endsAt: null,
+    hint: '',
+    players: [],
+    paused: false,
+    pauseVotes: [],
+    remainingMs: null,
+    reactions: {},
+    reactionsFor: null,
+    kickVotes: {},
+    awards: [],
+    public: false,
+    noUndo: false,
+    noEraser: false,
+    colorLimit: 0,
+    chaos: false,
+    rules: { noUndo: false, noEraser: false, colors: [] },
+    ...extra,
   }
 }
 
@@ -62,7 +88,12 @@ async function setup() {
   let sounds!: ReturnType<typeof useSounds>
   const wrapper = await mountSuspended(defineComponent({
     setup() {
-      sounds = useSounds({ onMessage: messages.on, you: ref('me'), state: room, secondsLeft })
+      sounds = useSounds({
+        onMessage: messages.on,
+        you: ref('me'),
+        state: room,
+        secondsLeft,
+      })
       return () => h('div')
     },
   }))
@@ -71,7 +102,13 @@ async function setup() {
     await messages.trigger(msg)
     await flushPromises()
   }
-  return { sounds, room, secondsLeft, receive, wrapper }
+  return {
+    sounds,
+    room,
+    secondsLeft,
+    receive,
+    wrapper,
+  }
 }
 
 async function interact() {
@@ -86,7 +123,9 @@ beforeEach(() => {
   vi.stubGlobal('AudioContext', FakeAudioContext)
   vi.stubGlobal('fetch', async (url: string) => {
     fetched.push(url)
-    return { arrayBuffer: async () => ({ url }) }
+    return {
+      arrayBuffer: async () => ({ url }),
+    }
   })
   localStorage.removeItem('muted')
 })
@@ -99,8 +138,15 @@ afterEach(() => {
 describe('useSounds', () => {
   it('stays silent until the player first interacts with the page', async () => {
     const { receive } = await setup()
-    await receive({ t: 'welcome', you: 'me', state: state({}) })
-    await receive({ t: 'state', state: state({ phase: 'choosing', drawerId: 'me' }) })
+    await receive({
+      t: 'welcome',
+      you: 'me',
+      state: state({}),
+    })
+    await receive({
+      t: 'state',
+      state: state({ phase: 'choosing', drawerId: 'me' }),
+    })
     expect(played).toEqual([])
     expect(contexts).toHaveLength(0)
   })
@@ -111,9 +157,18 @@ describe('useSounds', () => {
     expect(contexts[0]!.state).toBe('running')
     expect(fetched).toEqual([])
 
-    await receive({ t: 'welcome', you: 'me', state: state({}) })
-    await receive({ t: 'state', state: state({ phase: 'choosing', drawerId: 'me' }) })
-    expect(played).toEqual([{ url: '/sounds/your-turn.mp3', volume: 0.5 }])
+    await receive({
+      t: 'welcome',
+      you: 'me',
+      state: state({}),
+    })
+    await receive({
+      t: 'state',
+      state: state({ phase: 'choosing', drawerId: 'me' }),
+    })
+    expect(played).toEqual([
+      { url: '/sounds/your-turn.mp3', volume: 0.5 },
+    ])
     expect(fetched).toEqual(['/sounds/your-turn.mp3'])
   })
 
@@ -121,8 +176,15 @@ describe('useSounds', () => {
     const { sounds, receive } = await setup()
     await interact()
     sounds.muted.value = true
-    await receive({ t: 'welcome', you: 'me', state: state({}) })
-    await receive({ t: 'state', state: state({ phase: 'choosing', drawerId: 'me' }) })
+    await receive({
+      t: 'welcome',
+      you: 'me',
+      state: state({}),
+    })
+    await receive({
+      t: 'state',
+      state: state({ phase: 'choosing', drawerId: 'me' }),
+    })
     expect(played).toEqual([])
   })
 

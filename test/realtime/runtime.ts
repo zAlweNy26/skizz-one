@@ -70,7 +70,9 @@ class FakeWebSocketRequestResponsePair {
 class WorkerResponse extends Response {
   constructor(body?: BodyInit | null, init?: ResponseInit & { webSocket?: unknown }) {
     const upgrade = init?.status === 101
-    super(body, upgrade ? { ...init, status: 200 } : init)
+    super(body, upgrade
+      ? { ...init, status: 200 }
+      : init)
     if (upgrade) Object.defineProperty(this, 'status', { value: 101 })
     Object.defineProperty(this, 'webSocket', { value: init?.webSocket ?? null })
   }
@@ -92,7 +94,10 @@ class FakeStorage {
 
   async get(key: string | string[]) {
     if (!Array.isArray(key)) return structuredClone(this.data.get(key))
-    return new Map(key.filter(k => this.data.has(k)).map(k => [k, structuredClone(this.data.get(k))]))
+    return new Map(key.filter(k => this.data.has(k)).map(k => [
+      k,
+      structuredClone(this.data.get(k)),
+    ]))
   }
 
   async put(key: string, value: unknown) {
@@ -112,7 +117,9 @@ class FakeStorage {
   }
 
   async setAlarm(time: number | Date) {
-    this.alarm = typeof time === 'number' ? time : time.getTime()
+    this.alarm = typeof time === 'number'
+      ? time
+      : time.getTime()
   }
 
   async deleteAlarm() {
@@ -129,7 +136,10 @@ class FakeState {
   #lock: Promise<unknown> = Promise.resolve()
 
   constructor(name: string) {
-    this.id = { name, toString: () => name }
+    this.id = {
+      name,
+      toString: () => name,
+    }
   }
 
   blockConcurrencyWhile<T>(fn: () => Promise<T>) {
@@ -160,7 +170,10 @@ export class FakeNamespace<T> {
   constructor(private readonly create: (state: FakeState) => T) {}
 
   idFromName(name: string) {
-    return { name, toString: () => name }
+    return {
+      name,
+      toString: () => name,
+    }
   }
 
   get(id: { name: string }) {

@@ -14,7 +14,11 @@ describe('rateLimiter', () => {
     expect(limit.take('a', 500)).toBe(false)
     expect(limit.take('a', 1_000)).toBe(true)
     expect(limit.take('a', 1_000)).toBe(false)
-    expect([limit.take('a', 60_000), limit.take('a', 60_000), limit.take('a', 60_000)]).toEqual([true, true, false])
+    expect([
+      limit.take('a', 60_000),
+      limit.take('a', 60_000),
+      limit.take('a', 60_000),
+    ]).toEqual([true, true, false])
   })
 
   it('keeps a bucket per key', () => {

@@ -9,7 +9,9 @@ const { data: versions } = await useAsyncData(
   () => `changelog-${locale.value}`,
   async () => {
     const localised = await queryVersions(locale.value)
-    return localised.length ? localised : await queryVersions('en')
+    return localised.length
+      ? localised
+      : await queryVersions('en')
   },
 )
 </script>

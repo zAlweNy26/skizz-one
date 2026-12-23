@@ -21,7 +21,9 @@ const leader = computed(() => leaderId(props.players))
 
 const GUESSED_FILL = 'color-mix(in oklab, var(--ui-color-success-300) 55%, var(--color-mulberry-50))'
 
-const needed = computed(() => (props.kick ? String(props.kick.needed) : '?'))
+const needed = computed(() => (props.kick
+  ? String(props.kick.needed)
+  : '?'))
 
 function canKick(player: GamePlayer) {
   return Boolean(props.kick) && player.id !== props.you && player.connected
@@ -42,8 +44,18 @@ function kickState(player: GamePlayer) {
 }
 
 function status(player: GamePlayer) {
-  if (player.id === props.drawerId) return { icon: 'i-lucide-pencil-line', label: t('players.drawing') }
-  return player.guessed ? { icon: 'i-lucide-badge-check', label: t('players.guessed') } : null
+  if (player.id === props.drawerId) {
+    return {
+      icon: 'i-lucide-pencil-line',
+      label: t('players.drawing'),
+    }
+  }
+  return player.guessed
+    ? {
+        icon: 'i-lucide-badge-check',
+        label: t('players.guessed'),
+      }
+    : null
 }
 
 function fill(player: GamePlayer) {
