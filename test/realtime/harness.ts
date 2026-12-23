@@ -246,7 +246,7 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
   }
 }
 
-export type World = ReturnType<typeof createWorld>
+type World = ReturnType<typeof createWorld>
 
 /** Players joined in order; the first is the host. */
 export async function seat(world: World, ...names: string[]) {

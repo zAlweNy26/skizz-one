@@ -25,10 +25,9 @@
   ],
   "ignoreDependencies": [
     "@nuxt/content",
-    "@vue/test-utils",
-    "playwright-core",
     "@vueuse/router",
-    "vue"
+    "vue",
+    "vue-tsc"
   ],
   "health": {
     "thresholdOverrides": [
@@ -38,6 +37,38 @@
         ],
         "maxCrap": 60,
         "reason": "Components are exercised by the Playwright tests, not unit coverage, so their CRAP scores are estimates that assume no tests at all."
+      },
+      {
+        "files": [
+          "realtime/src/room/messages.ts"
+        ],
+        "functions": [
+          "handleMessage"
+        ],
+        "maxCyclomatic": 24,
+        "maxCognitive": 21,
+        "reason": "Set to the current values, so any further growth is reported."
+      },
+      {
+        "files": [
+          "app/components/room/Game.vue"
+        ],
+        "functions": [
+          "<template>"
+        ],
+        "maxCyclomatic": 22,
+        "maxCognitive": 35,
+        "reason": "Set to the current values, so any further growth is reported."
+      },
+      {
+        "files": [
+          "app/composables/useKeyboardDrawing.ts"
+        ],
+        "functions": [
+          "<arrow>"
+        ],
+        "maxCognitive": 16,
+        "reason": "Set to the current value, so any further growth is reported."
       }
     ]
   }

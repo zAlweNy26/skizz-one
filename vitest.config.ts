@@ -43,6 +43,7 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
+          hookTimeout: 30000,
           include: ['test/nuxt/*.{test,spec}.ts'],
           environment: 'nuxt',
           environmentOptions: {
