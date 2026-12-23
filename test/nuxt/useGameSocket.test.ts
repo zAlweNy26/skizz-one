@@ -267,9 +267,9 @@ describe('useGameSocket', () => {
     expect(game.customWords.value).toEqual(['zeppelin'])
   })
 
-  it('keeps only the latest 200 chat lines', async () => {
+  it('keeps only the latest 500 chat lines', async () => {
     const { game, receive } = await setup()
-    for (let i = 0; i < 205; i++) {
+    for (let i = 0; i < 505; i++) {
       receive({
         t: 'chat',
         sender: 'Bob',
@@ -278,9 +278,9 @@ describe('useGameSocket', () => {
       })
     }
 
-    expect(game.chat.value).toHaveLength(200)
+    expect(game.chat.value).toHaveLength(500)
     expect(game.chat.value.at(0)).toMatchObject({ id: 5, text: '5' })
-    expect(game.chat.value.at(-1)).toMatchObject({ id: 204, text: '204' })
+    expect(game.chat.value.at(-1)).toMatchObject({ id: 504, text: '504' })
   })
 
   it('hands every message to its listeners and ignores frames it can\'t read', async () => {
