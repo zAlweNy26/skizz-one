@@ -9,6 +9,7 @@ colors:
   tangerine-note: "oklch(0.89 0.09 65)"
   mulberry-ink: "oklch(0.25 0.045 16)"
   paper-white: "oklch(0.99 0.004 16)"
+  canvas-paper: "oklch(0.92 0.012 16)"
   pencil-grey: "oklch(0.47 0.03 16)"
   night-paper: "oklch(0.31 0.04 16)"
   chalk: "oklch(0.96 0.008 16)"
@@ -43,6 +44,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.43
+  label-cta:
+    fontFamily: "Shantell Sans, ui-rounded, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.56
 rounded:
   sketch-control: "14px 9px 16px 8px / 9px 15px 8px 13px"
   field: "0.625rem"
@@ -59,9 +65,9 @@ components:
   button-cta:
     backgroundColor: "{colors.tangerine-marker}"
     textColor: "{colors.mulberry-ink}"
-    typography: "{typography.label}"
+    typography: "{typography.label-cta}"
     rounded: "{rounded.sketch-control}"
-    padding: "12px 20px"
+    padding: "12px 16px"
   button-primary:
     backgroundColor: "{colors.bordeaux}"
     textColor: "{colors.paper-white}"
@@ -114,7 +120,7 @@ grey cards and component-library defaults (the old look), the **childish crayon
 app**, the **ad-cluttered, skribbl-era web game**, and **neon gamer RGB**.
 
 **Key Characteristics:**
-- A committed bordeaux stage behind everything. Content sits on paper, never directly on the stage.
+- A committed bordeaux stage behind everything. Content sits on paper, never directly on the stage (the Paper Rule names the two exceptions).
 - One pen: mulberry ink outlines, drawn by roughjs, so the chrome and the canvas feel like one world.
 - One type family, Shantell Sans, turned up to full wobble for display and kept calm for body text.
 - Tangerine appears only on the main call to action on each screen.
@@ -126,7 +132,7 @@ A real bordeaux stage, paper-white panels, mulberry ink, and one tangerine marke
 for the action that matters.
 
 ### Primary
-- **Bordeaux** (oklch(0.35 0.13 16), #6e0b22): a real wine red. It's the page background behind every surface in light mode (paper-white text on it: 11.7:1) and also Nuxt UI's `primary` there: links, focus rings, the selected tool, player names in chat, "(You)" markers (11.7:1 on paper).
+- **Bordeaux** (oklch(0.35 0.13 16), #6e0b22): a real wine red. It's the page background behind every surface in light mode (paper-white text on it: 11.8:1) and also Nuxt UI's `primary` there: links, focus rings, the selected tool, player names in chat, "(You)" markers (11.8:1 on paper).
 - **Bordeaux Glow** (oklch(0.8 0.08 16)): `primary` in dark mode, a rosé that reads on night paper (6.9:1).
 - **Wine Night** (oklch(0.2 0.06 16)): the stage in dark mode, nearly black wine.
 
@@ -140,12 +146,15 @@ for the action that matters.
 ### Neutral
 - **Mulberry Ink** (oklch(0.25 0.045 16)): body text and every sketched line in light mode (15.8:1 on paper). Also the fixed-dark text on tangerine in both themes.
 - **Paper White** (oklch(0.99 0.004 16)): panel surfaces and inputs. It's chroma-tinted toward bordeaux, never toward cream.
-- **Pencil Grey** (oklch(0.47 0.03 16)): muted text, placeholders and system lines (6.7:1). Nothing lighter carries text.
+- **Canvas Paper** (oklch(0.92 0.012 16), #ece1e2, `--color-mulberry-200` in code): the drawing canvas, in both themes. One step darker than paper, so white strokes show (1.27:1, against 1.03:1 on Paper White). It never follows the theme: every player sees the same picture, and black would sink into night paper (1.6:1). A downloaded drawing (an SVG file) has the same background, so it looks as it did on screen.
+- **Pencil Grey** (oklch(0.47 0.03 16)): muted text, placeholders and system lines (6.8:1). Nothing lighter carries text.
 - **Night Paper** (oklch(0.31 0.04 16)): panel surfaces in dark mode.
 - **Chalk** (oklch(0.96 0.008 16)): text and sketched lines in dark mode (11.9:1 on night paper).
 
 ### Named Rules
-**The Paper Rule.** Text lives on paper. The bordeaux stage carries only the wordmark, the round counter and bold header controls; anything smaller than 18px or lighter than semibold goes on a paper panel.
+**The Paper Rule.** Text lives on paper. The bordeaux stage carries only the wordmark, the round counter and bold header controls; anything smaller than 18px or lighter than semibold goes on a paper panel. Two small texts are allowed on the stage: the home page's footer and the version in the game header.
+
+**The White Ink Rule.** White on the canvas gets a thin mulberry-ink outline, on every player's screen and in the downloaded file. One filter over the whole canvas draws it under the drawing (`whiteOutline` in `app/utils/drawing.ts`): it shows where white meets bare canvas, not where white lies on another colour. It only changes the picture; the strokes that are sent and stored stay plain white.
 
 **The One Marker Rule.** Tangerine marks the single most important action on a screen. If two tangerine buttons are visible at once, one of them is wrong.
 
@@ -159,10 +168,10 @@ for the action that matters.
 
 ### Hierarchy
 - **Display** (800, 4.5rem / 3.75rem on phones, line-height 1, INFM 90 · BNCE 60): the SkizzOne wordmark only, rotated −3°.
-- **Headline** (700, 1.5rem, INFM 90 · BNCE 60): panel titles such as "Waiting to start".
-- **Word** (700, 1.875rem, tracking 0.25em, INFM 100 · BNCE 100): the secret word or its blanks. The loudest text on the room screen, deliberately.
+- **Headline** (700, 1.5rem, INFM 90 · BNCE 60): page titles, panel titles such as "Waiting to start", the round counter and the timer.
+- **Word** (700, 1.875rem, tracking 0.25em, INFM 100 · BNCE 100): the secret word or its blanks. The loudest text on the room screen, deliberately. In phone landscape it drops to 1.25rem, so it fits the side column.
 - **Body** (400, 1rem, line-height 1.5, INFM 20): chat, descriptions, player names.
-- **Label** (600, 0.875rem): buttons, form labels, points.
+- **Label** (600, 0.875rem): buttons, form labels, points. The one exception is the `xl` button, the call to action, at `text-lg` (1.125rem).
 
 ### Named Rules
 **The One Hand Rule.** Never add a second typeface for flavour. Emphasis comes from Shantell's weight and its INFM/BNCE axes (`font-display`, `font-bouncy`), not from a new family.
@@ -203,7 +212,7 @@ scale below. If you need a look that no prop gives, change the theme there, neve
 The size scale is retuned so the sizes the room needs exist:
 
 - **Button `lg`:** the standard control and the 44px tap target (`py-3`); square `lg` buttons are 44×44. Toolbar tools, header controls, kick, download, form actions.
-- **Button `xl`:** the call to action, `text-lg` at 52px tall. Create a room, Quick play, Join, Start game, Room settings.
+- **Button `xl`:** the call to action, `text-lg` at 52px tall: the only button above the 0.875rem label size. Create a room, Quick play, Join, Start game, Room settings.
 - **Button `sm`, `md`, `xs`:** only where the control sits inside another one (phone reactions, the player-strip trigger, desktop colour swatches, the avatar re-roll).
 - **Input, Select, Textarea, InputNumber `lg`:** 44px, matching a `lg` button in a `UFieldGroup`. Put `size` on the `UFieldGroup`, not on each child.
 - **FormField `xl`:** the `text-base` label on the home and join forms.
@@ -221,12 +230,12 @@ classes. The colour swatches are the one data-coloured exception: their fill is 
 - **Shape:** hand-rounded corners, each one a little different (14px 9px 16px 8px / 9px 15px 8px 13px).
 - **Call to action:** Tangerine Marker fill, mulberry-ink label, 2px inked ring (mulberry ink at 85%). One per screen.
 - **Primary:** Bordeaux fill, paper text, the same inked ring. Used for the selected tool and "Join".
-- **Stage chip:** controls that sit directly on the stage (Pause, room code, mute, theme) are neutral `outline` buttons: a paper chip with ink text, night paper with chalk in dark mode. Never a `ghost` or neutral `solid` button on the stage: dark ink would vanish against bordeaux (1.35:1).
+- **Stage chip:** controls that sit directly on the stage (Pause, room code, mute, theme) are neutral `outline` buttons: a paper chip with ink text, night paper with chalk in dark mode. Never a `ghost` or neutral `solid` button on the stage: dark ink would vanish against bordeaux (1.3:1).
 - **Soft:** a translucent tint and no ring, for secondary tools (undo, redo, brush size, random name).
 - **Press:** a 150ms squash to 95% scale on `:active` (ease-out-quart), removed under reduced motion. No hover lift, no elastic.
 
 ### Inputs / Fields
-- **Style:** paper fill, 2px inset ring of ink at 55% (3.7:1 on paper), 0.625rem radius, size `lg`.
+- **Style:** paper fill, 2px inset ring of ink at 55% (3.7:1 on paper, 4.7:1 on night paper), 0.625rem radius, size `lg`.
 - **Focus:** the bordeaux focus ring, traced over once by an unsteady hand: a second inset stroke offset by 1.5px (`sketch-field` in theme.css) makes the line heavier on two sides. It never grows outside the field. The chat input switches to the mint "highlight" ring and a lock icon while it's the private channel, and the extra stroke follows that colour.
 - **Leading icon:** says who reads what you type: a speech bubble (public), a lightbulb (guessing), a lock (private) or pause (on hold).
 
@@ -237,7 +246,10 @@ classes. The colour swatches are the one data-coloured exception: their fill is 
 Each player is a small sketched card: rank, avatar, name, points. The drawer's row is filled with Tangerine Note plus a pencil icon, a player who has guessed gets a mint tint plus a check badge, and disconnected players fade to 55%. State is never shown by colour alone.
 
 ### Word Card & Timer Ring
-The word card sits centred above the canvas and pops in (280ms, ease-out-expo) at every new turn. A word never breaks across lines: a long one shrinks, down to half size, until it fits on one line, and a phrase wraps only between its words. The timer is a sketched circle beside it that turns amber while paused and red for the last ten seconds, ticking once per second. Both are hidden in the lobby.
+The word card sits centred above the canvas and pops in (280ms, ease-out-expo) at every new turn. A word never breaks across lines: a long one shrinks, down to half size, until it fits on one line, and a phrase wraps only between its words. The timer is a sketched circle beside it that turns amber while paused and red for the last ten seconds, ticking once per second. The digits keep one size, and the ring has room for three of them. Both are hidden in the lobby.
+
+### Keyboard Drawing
+The drawer can take a whole turn from the keyboard. With the canvas focused, the arrow keys move a cursor by 2% of the canvas, Space or Enter starts a line and the next press ends it (with the bucket, one press fills), and Escape drops the line in progress. The cursor is an ink ring with a paper halo, so it shows on any drawing; its centre fills with the brush colour while a line is being drawn. A paper note at the top of the canvas names the keys until the first line; screen readers always get it as the canvas's description.
 
 ### Phone Room
 Below the `lg` breakpoint the room is one screen that fits the viewport and doesn't scroll, in this order: a compact top bar (wordmark, "1/3", a "⋯" menu holding pause, share, fullscreen, sound and theme), the player strip (avatars with crown, pencil and check badges; tapping opens the full list in a bottom sheet), the word card and timer, the canvas at full width, the drawer's one-row toolbar (colour and size live in a bottom sheet), and the chat filling what's left, with its input on top (right under the canvas) and the newest message first. The canvas is 4:3 and the chat keeps room for at least two messages; when that doesn't fit, the room scrolls. In landscape the room is three columns instead: the drawer's toolbar standing upright on the left, the canvas as tall as the screen allows, and a side column with the top bar, word and timer, the chat and the player strip; in the lobby the lobby card takes the canvas's place. Every control is at least 44px.
@@ -245,7 +257,7 @@ Below the `lg` breakpoint the room is one screen that fits the viewport and does
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** put every paragraph, list and input on a paper panel; only the wordmark, round counter and bold controls go on the bordeaux stage.
+- **Do** put every paragraph, list and input on a paper panel; only the wordmark, round counter, bold controls and the two small texts the Paper Rule allows go on the bordeaux stage.
 - **Do** outline new panels with `SketchFrame`, with a 2–3.5px stroke and a 14–22px radius.
 - **Do** pair every state colour with an icon or label: pencil for drawing, check for guessed, lock for private, pause for paused.
 - **Do** give every animation a `prefers-reduced-motion: no-preference` guard; the reduced version is instant.

@@ -140,8 +140,9 @@ Two Workers, one shared protocol:
 Client side of a room (`app/pages/room/[code].vue` → `app/components/room/Game.vue`, i.e. `<RoomGame>`):
 
 - `useGameSocket` wraps `PartySocket`, owns game state/chat, and exposes the raw
-  `ServerMessage` stream as an event hook. Player identity is a `playerId` in
-  localStorage (survives refresh), not the connection id.
+  `ServerMessage` stream as an event hook. Player identity is a secret
+  `playerToken` in localStorage (survives refresh), not the connection id; the
+  room derives the public player id from it.
 - `useDrawingSync` bridges drauu (`useDrauu`) and the socket. Drawer streams
   quantised points coalesced by `DRAW_FLUSH_MS`/`DRAW_FLUSH_POINTS`; watchers
   replay them at the drawer's pace via `app/utils/drawing.ts`, then
@@ -153,6 +154,10 @@ Client side of a room (`app/pages/room/[code].vue` → `app/components/room/Game
   wiring. The pieces around it are `RoomHeader`, `RoomLobbyCard`, `WordCard`,
   `DrawingToolbar` and `RoomTurnedAway`; the drawer's palette, tools, cursor
   and keyboard shortcuts come from `useDrawingTools`.
+- `useKeyboardDrawing` lets the drawer draw with arrows, Space/Enter and
+  Escape by dispatching pointer events that drauu handles as its own, so the
+  stroke pipeline has one path. Every `pointerdown` it sends needs its
+  `pointerup`: until then drauu ignores the real pointer.
 - The page itself is a join gate: it asks for a name (prefilled from localStorage)
   and only mounts `RoomGame` once the tab has joined that room. Joined rooms
   live in sessionStorage (`useJoinedRooms`), so a refresh or entering from `/`
