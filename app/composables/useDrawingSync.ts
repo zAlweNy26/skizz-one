@@ -321,6 +321,11 @@ export function useDrawingSync(
     else schedule()
   }
 
+  function cancelRemoteStroke(msg: Extract<ServerMessage, { t: 'cancelStroke' }>) {
+    strokes.get(msg.id)?.node?.remove()
+    strokes.delete(msg.id)
+  }
+
   function applyRemote(msg: ServerMessage) {
     if (!canvasEl()) return
 
@@ -333,6 +338,8 @@ export function useDrawingSync(
         return showRemotePreview(msg)
       case 'commit':
         return commitRemoteStroke(msg)
+      case 'cancelStroke':
+        return cancelRemoteStroke(msg)
       case 'canvas': {
         const svg = sanitizeSvg(msg.svg)
         if (svg === null) return

@@ -7,6 +7,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 let played: { url: string, volume: number }[] = []
 let contexts: FakeAudioContext[] = []
+let fetched: string[] = []
 const mounted: { unmount: () => void }[] = []
 
 class FakeAudioContext {
@@ -81,8 +82,12 @@ async function interact() {
 beforeEach(() => {
   played = []
   contexts = []
+  fetched = []
   vi.stubGlobal('AudioContext', FakeAudioContext)
-  vi.stubGlobal('fetch', async (url: string) => ({ arrayBuffer: async () => ({ url }) }))
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url)
+    return { arrayBuffer: async () => ({ url }) }
+  })
   localStorage.removeItem('muted')
 })
 
@@ -104,10 +109,12 @@ describe('useSounds', () => {
     const { receive } = await setup()
     await interact()
     expect(contexts[0]!.state).toBe('running')
+    expect(fetched).toEqual([])
 
     await receive({ t: 'welcome', you: 'me', state: state({}) })
     await receive({ t: 'state', state: state({ phase: 'choosing', drawerId: 'me' }) })
     expect(played).toEqual([{ url: '/sounds/your-turn.mp3', volume: 0.5 }])
+    expect(fetched).toEqual(['/sounds/your-turn.mp3'])
   })
 
   it('plays nothing while muted', async () => {

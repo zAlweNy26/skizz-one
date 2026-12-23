@@ -10,10 +10,16 @@ import {
   SOCKET_PROTOCOL,
 } from '#shared/utils/protocol'
 
-/** A line in the chat panel. System lines keep their i18n key rather than text. */
-export type ChatEntry
+/** System lines keep their i18n key rather than text. */
+type ChatLine
   = | { system: false, sender: string, color?: string, text: string, private: boolean }
     | { system: true, level: LogLevel, key: LogKey | 'wordWas', params?: LogParams }
+
+/** A line in the chat panel, numbered in order of arrival. */
+export type ChatEntry = ChatLine & { id: number }
+
+/** Latest chat lines kept; older ones drop off the top. */
+const MAX_CHAT_LINES = 200
 
 const PING_INTERVAL_MS = 25_000
 
@@ -35,7 +41,7 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
   const connected = ref(false)
   const you = ref('')
   const state = shallowRef<GameState | null>(null)
-  const chat = ref<ChatEntry[]>([])
+  const chat = shallowRef<ChatEntry[]>([])
   /** The room voted you out; the socket stays closed. */
   const kicked = ref(false)
   /** A room with no seat left turned you away; the socket stays closed. */
@@ -71,8 +77,13 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
     if (socket.value?.readyState === WebSocket.OPEN) socket.value.send(JSON.stringify(msg))
   }
 
+  function pushChat(line: ChatLine) {
+    const id = (chat.value.at(-1)?.id ?? -1) + 1
+    chat.value = [...chat.value, { ...line, id }].slice(-MAX_CHAT_LINES)
+  }
+
   function pushSystem(level: LogLevel, key: LogKey | 'wordWas', params?: LogParams) {
-    chat.value.push({ system: true, level, key, params })
+    pushChat({ system: true, level, key, params })
   }
 
   function handle(msg: ServerMessage) {
@@ -129,7 +140,7 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
         expire()
         break
       case 'chat':
-        chat.value.push({
+        pushChat({
           sender: msg.sender,
           color: msg.color,
           text: msg.text,

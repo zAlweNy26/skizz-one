@@ -50,14 +50,15 @@ describe('the public room list', () => {
     expect(world.listings()).toEqual([])
   })
 
-  it('stays quiet when a woken room reports an unchanged listing', async () => {
+  it('restarts the stale countdown when a woken room reports an unchanged listing', async () => {
     const world = createWorld()
     const hugo = await world.join('Hugo', { public: true })
-    const put = vi.spyOn(world.lobbyStorage(), 'put')
+    await world.advance(60_000)
 
     world.hibernate()
     await hugo.send({ t: 'settings', settings: { drawTime: 90 } })
-    expect(put).not.toHaveBeenCalled()
+    expect(world.lobbyStorage().data.get('listings')).toMatchObject([{ updatedAt: Date.now() }])
+    expect(world.lobbyStorage().alarm).toBe(Date.now() + STALE_MS)
   })
 
   it('checks a listing that has gone quiet with its room', async () => {

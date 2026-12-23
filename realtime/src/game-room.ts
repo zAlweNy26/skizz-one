@@ -102,7 +102,8 @@ export class GameRoom extends Server<Env> {
   #saveCanvas() {
     this.#canvasTimer ??= setTimeout(() => {
       this.#canvasTimer = null
-      void this.ctx.storage.put('canvas', this.#canvas)
+      this.ctx.storage.put('canvas', this.#canvas)
+        .catch(error => console.error('Could not save the canvas', error))
     }, CANVAS_SAVE_MS)
   }
 

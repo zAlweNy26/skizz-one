@@ -175,7 +175,8 @@ describe('sanitising', () => {
     await drawer.send({ t: 'commit', id: 'huge', svg: `<path d="M 0,0 ${'L 1,1 '.repeat(200_000)}"/>` })
 
     expect(bob!.all('commit')).toEqual([])
-    expect(bob!.last('canvas')?.svg).toBe(STROKE)
+    expect(bob!.all('canvas')).toEqual([])
+    expect(bob!.all('cancelStroke')).toEqual([{ t: 'cancelStroke', id: 'huge' }])
     expect(drawer.last('canvas')?.svg).toBe(STROKE)
     expect(drawer.logs).toEqual(['canvasFull'])
   })
@@ -205,6 +206,20 @@ describe('the cached canvas', () => {
 
     await world.advance(5_000)
     expect(world.storage().data.get('canvas')).toBe('<path d="M 5,5"/>')
+  })
+
+  it('logs a canvas it could not save', async () => {
+    const world = createWorld()
+    const players = await seat(world, 'Alice', 'Bob')
+    const { drawer } = await startDrawing(players)
+    const failure = new Error('disk')
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(world.storage(), 'put').mockRejectedValueOnce(failure)
+
+    await drawer.send({ t: 'commit', id: 'a', svg: STROKE })
+    await world.advance(5_000)
+    expect(logged).toHaveBeenCalledWith('Could not save the canvas', failure)
+    logged.mockRestore()
   })
 
   it('wipes the canvas for the next turn', async () => {

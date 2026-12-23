@@ -42,7 +42,11 @@ async function setup(drawer: boolean, mode: Brush['mode'] = 'draw') {
   let sync!: ReturnType<typeof useDrawingSync>
   mounted.push(await mountSuspended(defineComponent({
     setup() {
-      sync = useDrawingSync(drauu as never, { send: msg => sent.push(msg), onMessage: messages.on, isDrawer: computed(() => isDrawer.value) })
+      sync = useDrawingSync(drauu as never, {
+        send: msg => sent.push(msg),
+        onMessage: messages.on,
+        isDrawer: computed(() => isDrawer.value),
+      })
       return () => h('div')
     },
   })))
@@ -192,6 +196,16 @@ describe('useDrawingSync for a watcher', () => {
     await receive({ t: 'canvas', svg: '<path d="M 7,7"></path>' })
     expect(drauu.load).toHaveBeenCalledWith('<path d="M 7,7"></path>')
     expect(el.innerHTML).toBe('<path d="M 7,7"></path>')
+  })
+
+  it('drops the preview of a stroke the room refused, keeping the rest', async () => {
+    const { el, drauu, receive } = await setup(false)
+    await receive({ t: 'commit', id: 's0', svg: '<path d="M 1,1"></path>' })
+    await receive({ t: 'strokeStart', id: 's1', brush: line })
+    await receive({ t: 'preview', id: 's1', svg: '<line x1="0" y1="0" x2="5" y2="5"></line>' })
+    await receive({ t: 'cancelStroke', id: 's1' })
+    expect(el.innerHTML).toBe('<path d="M 1,1"></path>')
+    expect(drauu.load).not.toHaveBeenCalled()
   })
 
   it('applies only full canvases while it is the one drawing', async () => {

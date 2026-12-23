@@ -15,19 +15,9 @@ export function podium(players: readonly GamePlayer[]) {
   return players.slice(0, 3).map(player => ({ player, rank: player.rank }))
 }
 
-export const SOUNDS = [
-  'your-turn',
-  'turn-start',
-  'guessed-self',
-  'guessed-other',
-  'tick',
-  'turn-end',
-  'game-over',
-  'join',
-  'leave',
-] as const
-
-export type Sound = typeof SOUNDS[number]
+export type Sound
+  = | 'your-turn' | 'turn-start' | 'guessed-self' | 'guessed-other' | 'tick'
+    | 'turn-end' | 'game-over' | 'join' | 'leave'
 
 type Players = Map<string, GamePlayer>
 

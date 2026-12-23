@@ -139,7 +139,7 @@ describe('useGameSocket', () => {
     receive({ t: 'roundEnd', word: 'cat', state: roomState({ phase: 'intermission' }) })
     expect(game.word.value).toBeNull()
     expect(game.hint.value).toBe('cat')
-    expect(game.chat.value.at(-1)).toEqual({ system: true, level: 'info', key: 'wordWas', params: { word: 'cat' } })
+    expect(game.chat.value.at(-1)).toMatchObject({ level: 'info', key: 'wordWas', params: { word: 'cat' } })
   })
 
   it('forgets the last turn\'s word when it rejoins a later one', async () => {
@@ -159,13 +159,22 @@ describe('useGameSocket', () => {
     receive({ t: 'customWords', words: ['zeppelin'] })
 
     expect(game.chat.value).toEqual([
-      { system: false, sender: 'Bob', color: '#1f8f95', text: 'hi', private: false },
-      { system: false, sender: 'Bob', color: '#1f8f95', text: 'psst', private: true },
-      { system: true, level: 'success', key: 'guessed', params: { name: 'Bob' } },
+      { id: 0, system: false, sender: 'Bob', color: '#1f8f95', text: 'hi', private: false },
+      { id: 1, system: false, sender: 'Bob', color: '#1f8f95', text: 'psst', private: true },
+      { id: 2, system: true, level: 'success', key: 'guessed', params: { name: 'Bob' } },
     ])
     expect(game.choices.value).toEqual(['a', 'b', 'c'])
     expect(game.canReroll.value).toBe(true)
     expect(game.customWords.value).toEqual(['zeppelin'])
+  })
+
+  it('keeps only the latest 200 chat lines', async () => {
+    const { game, receive } = await setup()
+    for (let i = 0; i < 205; i++) receive({ t: 'chat', sender: 'Bob', color: '#1f8f95', text: String(i) })
+
+    expect(game.chat.value).toHaveLength(200)
+    expect(game.chat.value.at(0)).toMatchObject({ id: 5, text: '5' })
+    expect(game.chat.value.at(-1)).toMatchObject({ id: 204, text: '204' })
   })
 
   it('hands every message to its listeners and ignores frames it can\'t read', async () => {

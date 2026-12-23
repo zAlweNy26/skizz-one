@@ -49,24 +49,13 @@ function senderClass(entry: ChatEntry & { system: false }) {
   return entry.color ? 'name-ink' : 'text-primary'
 }
 
-function rowClass(entry: ChatEntry, index: number) {
+function rowClass(entry: ChatEntry) {
   if (!entry.system && entry.private) return 'bg-success/10'
-  return index % 2 ? 'bg-elevated' : ''
+  return entry.id % 2 ? 'bg-elevated' : ''
 }
 
-/** Latest lines rendered; older ones drop off the top. */
-const MAX_ROWS = 200
-
-const shown = computed(() => {
-  const start = Math.max(0, props.entries.length - MAX_ROWS)
-  return props.entries.slice(start).map((entry, offset) => {
-    const index = start + offset
-    return { entry, index, class: rowClass(entry, index) }
-  })
-})
-
 const log = useTemplateRef<HTMLElement>('log')
-watch([() => props.entries.length, isDesktop], async () => {
+watch([() => props.entries.at(-1)?.id, isDesktop], async () => {
   await nextTick()
   const el = log.value
   if (el) el.scrollTop = isDesktop.value ? el.scrollHeight : 0
@@ -99,23 +88,23 @@ function submit() {
       role="log">
       <div class="flex flex-col-reverse gap-0.5 lg:flex-col">
         <div
-          v-for="row in shown" :key="row.index" v-memo="[row.class, locale]"
-          class="flex items-start gap-2 px-2 py-1 rounded-sketch" :class="row.class">
-          <p v-if="row.entry.system" class="font-display font-semibold" :class="LEVEL_CLASS[row.entry.level]">
-            {{ $t(`log.${row.entry.key}`, row.entry.params ?? {}) }}
+          v-for="entry in entries" :key="entry.id" v-memo="[locale]"
+          class="flex items-start gap-2 px-2 py-1 rounded-sketch" :class="rowClass(entry)">
+          <p v-if="entry.system" class="font-display font-semibold" :class="LEVEL_CLASS[entry.level]">
+            {{ $t(`log.${entry.key}`, entry.params ?? {}) }}
           </p>
           <p v-else class="relative min-w-0 break-words">
-            <template v-if="row.entry.private">
+            <template v-if="entry.private">
               <UIcon name="i-lucide-lock" class="size-3.5 me-1 align-middle text-success" />
               <span class="sr-only">{{ $t('chat.private') }}</span>
             </template>
             <span
-              class="font-bold" :class="senderClass(row.entry)"
-              :style="{ '--name': row.entry.color }">
-              {{ row.entry.sender }}
+              class="font-bold" :class="senderClass(entry)"
+              :style="{ '--name': entry.color }">
+              {{ entry.sender }}
             </span>
             <span class="text-muted">: </span>
-            <span>{{ row.entry.text }}</span>
+            <span>{{ entry.text }}</span>
           </p>
         </div>
       </div>

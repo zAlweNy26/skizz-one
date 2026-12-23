@@ -146,7 +146,8 @@ function handleDrawing(room: Room, connection: Connection, raw: DrawingMessage) 
   if (msg.t === 'commit' || msg.t === 'canvas') {
     const canvas = msg.t === 'commit' ? room.canvas + msg.svg : msg.svg
     if (canvas.length > MAX_CANVAS_LENGTH) {
-      room.broadcast({ t: 'canvas', svg: room.canvas })
+      room.send(connection, { t: 'canvas', svg: room.canvas })
+      if (msg.t === 'commit') room.broadcast({ t: 'cancelStroke', id: msg.id }, [connection.id])
       room.send(connection, { t: 'log', level: 'warning', key: 'canvasFull' })
       return
     }

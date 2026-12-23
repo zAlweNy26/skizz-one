@@ -389,6 +389,8 @@ export type ServerMessage
     | { t: 'roundEnd', word: string, state: GameState }
     | { t: 'log', level: LogLevel, key: LogKey, params?: LogParams }
     | { t: 'chat', sender: string, color: string, text: string, private?: boolean }
+  /** The room refused this stroke; drop its preview. */
+    | { t: 'cancelStroke', id: string }
     | { t: 'customWords', words: string[] }
   /** Sent only to the drawer while they pick the turn's word. */
     | { t: 'choices', words: string[], canReroll: boolean }
