@@ -23,6 +23,6 @@ export interface Room {
   scheduleAlarm: () => Promise<void>
   track: (e: GameEvent) => void
   /** Take one message from a player's rate limit; false when they are sending too fast. */
-  allow: (kind: 'text' | 'action', playerId: string) => boolean
+  allow: (kind: 'text' | 'action' | 'drawing', playerId: string) => boolean
   forgetLimits: (playerId: string) => void
 }

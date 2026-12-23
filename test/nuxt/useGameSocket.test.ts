@@ -2,10 +2,10 @@ import type { GameState, ServerMessage } from '#shared/utils/protocol'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { KICKED_CLOSE_CODE, OUTDATED_CLOSE_CODE, PROTOCOL_VERSION, ROOM_FULL_CLOSE_CODE } from '#shared/utils/protocol'
+import { KICKED_CLOSE_CODE, OUTDATED_CLOSE_CODE, PROTOCOL_VERSION, ROOM_FULL_CLOSE_CODE, SOCKET_PROTOCOL } from '#shared/utils/protocol'
 
 const sockets = vi.hoisted(() => [] as {
-  options: { query: () => Record<string, string>, room: string, party: string }
+  options: { query: () => Record<string, string>, protocols: () => string[], room: string, party: string }
   sent: string[]
   closed: boolean
   readyState: number
@@ -49,7 +49,7 @@ async function setup() {
   let game!: ReturnType<typeof useGameSocket>
   const wrapper = await mountSuspended(defineComponent({
     setup() {
-      game = useGameSocket('abcd1234')
+      game = useGameSocket('abcd1234abcd')
       return () => h('div')
     },
   }))
@@ -61,7 +61,7 @@ async function setup() {
 
 function roomState(extra: Partial<GameState> = {}): GameState {
   return {
-    id: 'abcd1234',
+    id: 'abcd1234abcd',
     phase: 'lobby',
     round: 0,
     totalRounds: 3,
@@ -97,13 +97,14 @@ afterEach(() => {
 })
 
 describe('useGameSocket', () => {
-  it('opens the room\'s socket with the protocol version, token and name', async () => {
+  it('opens the room\'s socket with the protocol version and name, and keeps the token out of the URL', async () => {
     useNickname().value = 'Alice'
     const { socket } = await setup()
-    expect(socket.options).toMatchObject({ party: 'game-room', room: 'abcd1234' })
+    expect(socket.options).toMatchObject({ party: 'game-room', room: 'abcd1234abcd' })
     const query = socket.options.query()
     expect(query).toMatchObject({ v: String(PROTOCOL_VERSION), name: 'Alice' })
-    expect(query.token).toMatch(/^[0-9a-f-]{36}$/)
+    expect(query).not.toHaveProperty('token')
+    expect(socket.options.protocols()).toEqual([SOCKET_PROTOCOL, expect.stringMatching(/^[0-9a-f-]{36}$/)])
   })
 
   it('takes the welcome, then follows the room', async () => {

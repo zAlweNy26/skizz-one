@@ -189,6 +189,20 @@ export function pruneDeparted(s: RoomState) {
     if (!player.connected) delete s.players[player.id]
 }
 
+/**
+ * Forget someone who freed their seat, to make room for a newcomer: the first without points, or else the first of
+ * all. The turn's own drawer stays, even if gone, since the turn order is counted from them.
+ */
+export function dropOldestDeparted(s: RoomState) {
+  const canGo = (id: string, i: number) => i !== s.turnIndex && !s.players[id]?.connected
+  const scoreless = s.order.findIndex((id, i) => canGo(id, i) && !s.players[id]?.points)
+  const index = scoreless === -1 ? s.order.findIndex(canGo) : scoreless
+  if (index === -1) return
+  const [id] = s.order.splice(index, 1)
+  delete s.players[id!]
+  if (index < s.turnIndex) s.turnIndex--
+}
+
 export function kickVoters(s: RoomState, target: string) {
   return (s.kickVotes[target] ?? []).filter(id => id !== target && isActive(s.players[id]))
 }

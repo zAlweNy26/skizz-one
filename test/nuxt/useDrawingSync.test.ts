@@ -84,6 +84,13 @@ describe('useDrawingSync for the drawer', () => {
     ])
   })
 
+  it('leaves drauu\'s transparent fill off the wire', async () => {
+    const { sent, drauu, hooks } = await setup(true)
+    drauu.brush.value.fill = 'transparent'
+    hooks.start.trigger()
+    expect((sent[0] as Extract<ClientMessage, { t: 'strokeStart' }>).brush.fill).toBeUndefined()
+  })
+
   it('flushes at once when a batch fills up', async () => {
     const { sent, move, hooks } = await setup(true)
     hooks.start.trigger()
@@ -104,6 +111,22 @@ describe('useDrawingSync for the drawer', () => {
     hooks.canceled.trigger()
     sync.syncCanvas()
     expect(sent.slice(1)).toEqual([{ t: 'canvas', svg: '' }, { t: 'canvas', svg: '' }])
+  })
+
+  it('puts the type first in every frame, where the room looks for it', async () => {
+    vi.useFakeTimers()
+    const { el, sent, sync, drauu, move, commit, hooks } = await setup(true)
+    hooks.start.trigger()
+    move(1, 1, 1)
+    commit()
+    drauu.brush.value.mode = 'line'
+    hooks.start.trigger()
+    el.innerHTML = '<line x1="0"></line>'
+    hooks.changed.trigger()
+    vi.advanceTimersByTime(DRAW_FLUSH_MS)
+    sync.syncCanvas()
+    const types = ['strokeStart', 'draw', 'commit', 'strokeStart', 'preview', 'canvas']
+    expect(sent.map(msg => JSON.stringify(msg).split(',')[0])).toEqual(types.map(type => `{"t":"${type}"`))
   })
 
   it('sends nothing for someone who isn\'t drawing', async () => {
@@ -128,6 +151,16 @@ describe('useDrawingSync for a watcher', () => {
 
     await receive({ t: 'commit', id: 's1', svg: '<line x1="0" y1="0" x2="9" y2="9"></line>' })
     expect(el.innerHTML).toBe('<line x1="0" y1="0" x2="9" y2="9"></line>')
+  })
+
+  it('draws no colour that isn\'t hex', async () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    const { el, receive } = await setup(false)
+    await receive({ t: 'strokeStart', id: 's1', brush: { mode: 'draw', color: 'url(#x)', fill: 'url(//x.y)', size: 8 } })
+    await receive({ t: 'draw', id: 's1', pts: [100, 100, 0, 200, 200, 16] })
+    vi.advanceTimersByTime(1_000)
+    expect(el.querySelector('g')).not.toBeNull()
+    expect(el.innerHTML).not.toContain('url(')
   })
 
   it('replays a freehand stroke at the drawer\'s pace, then settles on the finished node', async () => {

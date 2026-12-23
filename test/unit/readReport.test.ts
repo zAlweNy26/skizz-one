@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isRecord, readReport } from '~~/server/utils/report'
+import { allowReport, isRecord, readReport } from '~~/server/utils/report'
 import { MAX_REPORT_BYTES } from '#shared/utils/reports'
 
 const event = {} as H3Event
@@ -25,11 +25,62 @@ describe('readReport', () => {
     expect(await readReport(event)).toBeNull()
   })
 
+  it('drops a body of unstated length without reading it', async () => {
+    const read = vi.fn(async () => '{}')
+    vi.stubGlobal('getRequestHeader', () => undefined)
+    vi.stubGlobal('readRawBody', read)
+    expect(await readReport(event)).toBeNull()
+    expect(read).not.toHaveBeenCalled()
+  })
+
   it('drops a missing or malformed body', async () => {
     request(undefined)
     expect(await readReport(event)).toBeNull()
     request('{not json')
     expect(await readReport(event)).toBeNull()
+  })
+})
+
+describe('allowReport', () => {
+  it('limits each address on its own', () => {
+    const burst = Array.from({ length: 11 }, () => allowReport('203.0.113.1'))
+    expect(burst.indexOf(false)).toBe(10)
+    expect(allowReport('203.0.113.2')).toBe(true)
+  })
+})
+
+describe('the error report endpoint', () => {
+  /** The status the endpoint answers a report from `address` with. */
+  async function post(address?: string) {
+    const body = '{"message":"boom"}'
+    const headers: Record<string, string | undefined> = {
+      'cf-connecting-ip': address,
+      'content-length': String(body.length),
+    }
+    const status = vi.fn()
+    for (const [name, value] of Object.entries({
+      defineEventHandler: (handler: unknown) => handler,
+      getRequestHeader: (_: H3Event, name: string) => headers[name],
+      readRawBody: async () => body,
+      setResponseStatus: (_: H3Event, code: number) => status(code),
+      allowReport,
+      isRecord,
+      readReport,
+    })) vi.stubGlobal(name, value)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { default: handler } = await import('~~/server/api/errors.post')
+    await handler(event)
+    return status.mock.lastCall?.[0]
+  }
+
+  it('refuses a report from an unknown address as a bad request', async () => {
+    expect(await post()).toBe(400)
+  })
+
+  it('takes reports until an address has sent too many', async () => {
+    const statuses: number[] = []
+    for (let i = 0; i < 11; i++) statuses.push(await post('203.0.113.3'))
+    expect(statuses).toEqual([...Array.from({ length: 10 }).fill(204), 429])
   })
 })
 

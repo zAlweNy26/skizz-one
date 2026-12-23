@@ -33,6 +33,21 @@ describe('a dropped player', () => {
     expect(alice.state!.players.find(p => p.id === bob.id)!.away).toBe(true)
   })
 
+  it('can hold a few sockets open, and no more', async () => {
+    const world = createWorld()
+    const tabs = []
+    for (let i = 0; i < 4; i++) tabs.push(await world.join('Alice'))
+    expect(tabs.map(tab => tab.closed)).toEqual([null, null, null, null])
+
+    const extra = await world.join('Alice')
+    expect(extra.closed?.code).toBe(1008)
+    expect(extra.all('welcome')).toEqual([])
+    expect(tabs[0]!.state!.players).toHaveLength(1)
+
+    await tabs[0]!.disconnect()
+    expect((await world.join('Alice')).closed).toBeNull()
+  })
+
   it('loses their seat once the grace runs out', async () => {
     const world = createWorld()
     const [alice, bob] = await seat(world, 'Alice', 'Bob')

@@ -1,6 +1,15 @@
 import type { RoomState, StoredPlayer } from '#realtime/room/state'
 import { describe, expect, it } from 'vitest'
-import { activeCount, awards, initialState, listing, pruneDeparted, publicState, seated } from '#realtime/room/state'
+import {
+  activeCount,
+  awards,
+  dropOldestDeparted,
+  initialState,
+  listing,
+  pruneDeparted,
+  publicState,
+  seated,
+} from '#realtime/room/state'
 
 function player(id: string, extra: Partial<StoredPlayer> = {}): StoredPlayer {
   return { id, name: id.toUpperCase(), avatar: id, points: 0, guessed: false, connected: true, ...extra }
@@ -116,5 +125,23 @@ describe('seats', () => {
     pruneDeparted(s)
     expect(s.order).toEqual(['a'])
     expect(Object.keys(s.players)).toEqual(['a'])
+  })
+
+  it('drops departed players without points first, then the oldest with points', () => {
+    const gone = { connected: false }
+    const s = room([
+      player('a', { ...gone, points: 50 }),
+      player('b'),
+      player('c', { ...gone, points: 10 }),
+      player('d', gone),
+      player('e', gone),
+    ], { turnIndex: 4 })
+    const left = () => {
+      dropOldestDeparted(s)
+      expect(Object.keys(s.players)).toEqual(s.order)
+      expect(s.order[s.turnIndex]).toBe('e')
+      return s.order.join('')
+    }
+    expect([left(), left(), left(), left()]).toEqual(['abce', 'bce', 'be', 'be'])
   })
 })

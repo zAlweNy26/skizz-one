@@ -1,7 +1,7 @@
 import type { Connection, WSMessage } from 'partyserver'
 import type { Room } from '#realtime/room/context'
 import type { StoredPlayer } from '#realtime/room/state'
-import type { ClientMessage, DrawingMessage, RoomSettings, ServerMessage } from '#shared/utils/protocol'
+import type { ClientMessage, DrawingMessage, RoomSettings, ServerMessage, WireBrush } from '#shared/utils/protocol'
 import { voteKick } from '#realtime/room/kick'
 import { votePause } from '#realtime/room/pause'
 import { sendCustomWords } from '#realtime/room/presence'
@@ -16,9 +16,11 @@ import {
   HINTS,
   isColorLimit,
   isDrawingMessage,
+  isHexColor,
   isLanguage,
   LANGUAGES,
   normalizeGuess,
+  POINT_STRIDE,
   ROUNDS,
 } from '#shared/utils/protocol'
 import { sanitizeSvg } from '#shared/utils/svg'
@@ -28,6 +30,19 @@ const NEAR_MISS_DISTANCE = 2
 
 /** Longest cached canvas, in characters; storage caps a value at 2 MB. */
 const MAX_CANVAS_LENGTH = 1_000_000
+
+/** Longest message the room reads, in characters or bytes. */
+const MAX_MESSAGE_LENGTH = 64_000
+
+/** The same for the drawer's SVG messages, which can hold a whole canvas. */
+const MAX_SVG_MESSAGE_LENGTH = 2 * MAX_CANVAS_LENGTH
+
+const MAX_STROKE_ID_LENGTH = 64
+
+/** The type of a drawing message, read off the raw text so most can be refused without parsing them. */
+const DRAWING_FRAME = /^\{"t":"(strokeStart|draw|preview|commit|canvas)"/
+
+const SVG_TYPES = ['preview', 'commit', 'canvas']
 
 type Handler<T extends ClientMessage['t']>
   = (room: Room, connection: Connection, playerId: string, msg: Extract<ClientMessage, { t: T }>) => unknown
@@ -57,23 +72,56 @@ const HANDLERS: Handlers = {
   chat: (room, _, playerId, msg) => handleChat(room, playerId, msg.text),
 }
 
-function parse(message: WSMessage): ClientMessage | null {
+function parse(text: string): ClientMessage | null {
   try {
-    const msg: unknown = JSON.parse(typeof message === 'string' ? message : new TextDecoder().decode(message))
+    const msg: unknown = JSON.parse(text)
     return typeof msg === 'object' && msg !== null ? msg as ClientMessage : null
   } catch {
     return null
   }
 }
 
+function isBrush(value: unknown): value is WireBrush {
+  if (typeof value !== 'object' || value === null) return false
+  const brush = value as Record<keyof WireBrush, unknown>
+  return typeof brush.mode === 'string' && isHexColor(brush.color) && typeof brush.size === 'number'
+    && (brush.fill === undefined || isHexColor(brush.fill))
+    && (brush.dasharray === undefined || typeof brush.dasharray === 'string')
+    && [brush.opacity, brush.cornerRadius].every(v => v === undefined || typeof v === 'number')
+    && (brush.arrowEnd === undefined || typeof brush.arrowEnd === 'boolean')
+}
+
+function isPoints(value: unknown): value is number[] {
+  return Array.isArray(value) && value.length > 0 && value.length % POINT_STRIDE === 0 && value.every(Number.isFinite)
+}
+
+/** Whether a drawing message holds what its type says. SVG is checked when it is sanitised. */
+function isWellFormed(msg: DrawingMessage) {
+  if (msg.t === 'canvas') return true
+  if (typeof msg.id !== 'string' || msg.id.length > MAX_STROKE_ID_LENGTH) return false
+  if (msg.t === 'strokeStart') return isBrush(msg.brush)
+  return msg.t !== 'draw' || isPoints(msg.pts)
+}
+
 export async function handleMessage(room: Room, connection: Connection, message: WSMessage) {
   const playerId = playerIdOf(connection)
-  const msg = playerId && parse(message)
-  if (!playerId || !msg) return
+  if (!playerId) return
 
-  if (isDrawingMessage(msg)) {
-    const s = room.state
-    if (playerId === s.drawerId && s.phase === 'drawing' && !s.pause) handleDrawing(room, connection, msg)
+  const s = room.state
+  const drawing = playerId === s.drawerId && s.phase === 'drawing' && !s.pause
+  const length = typeof message === 'string' ? message.length : message.byteLength
+  if (length > (drawing ? MAX_SVG_MESSAGE_LENGTH : MAX_MESSAGE_LENGTH)) return
+
+  const text = typeof message === 'string' ? message : new TextDecoder().decode(message)
+  const drawingType = DRAWING_FRAME.exec(text)?.[1]
+  if (length > MAX_MESSAGE_LENGTH && !SVG_TYPES.includes(drawingType ?? '')) return
+  if (drawingType && (!drawing || !room.allow('drawing', playerId))) return
+
+  const msg = parse(text)
+  if (!msg) return
+
+  if (drawingType) {
+    if (msg.t === drawingType && isDrawingMessage(msg) && isWellFormed(msg)) handleDrawing(room, connection, msg)
     return
   }
 

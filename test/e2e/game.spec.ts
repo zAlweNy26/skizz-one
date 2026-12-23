@@ -27,7 +27,7 @@ function chat(page: Page) {
 }
 
 test('two players play a turn', async ({ browser, baseURL }) => {
-  const room = randomBytes(4).toString('hex')
+  const room = randomBytes(6).toString('hex')
   const alice = await join(browser, baseURL!, room, 'Alice')
   const bob = await join(browser, baseURL!, room, 'Bob')
 

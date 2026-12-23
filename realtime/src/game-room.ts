@@ -4,12 +4,12 @@ import type { RoomState } from '#realtime/room/state'
 import type { ClientMessage, PublicRoom, ServerMessage } from '#shared/utils/protocol'
 import { getServerByName, Server } from 'partyserver'
 import { dataPoint } from '#realtime/analytics'
-import { RateLimiter } from '#realtime/rate-limit'
 import { handleMessage } from '#realtime/room/messages'
 import { connect, disconnect, expireAway, playerIdFor } from '#realtime/room/presence'
 import { runCountdown } from '#realtime/room/round'
 import { initialState, listing, publicState } from '#realtime/room/state'
 import { AWAY_GRACE_MS } from '#shared/utils/protocol'
+import { RateLimiter } from '#shared/utils/rate-limit'
 
 /** How long an empty room keeps its state before it is wiped. */
 const ROOM_RETENTION_MS = 15 * 60_000
@@ -24,6 +24,10 @@ const TEXT_REFILL_MS = 1_000
 /** Votes, reactions and host commands a player can send at once, then one per refill. */
 const ACTION_BURST = 5
 const ACTION_REFILL_MS = 500
+
+/** Drawing messages a drawer can send at once, then one per refill. A stroke streams about 30 a second. */
+const DRAWING_BURST = 300
+const DRAWING_REFILL_MS = 10
 
 /** One game room. The game itself lives in `room/`; this class owns storage, sockets and the lobby listing. */
 export class GameRoom extends Server<Env> {
@@ -41,6 +45,7 @@ export class GameRoom extends Server<Env> {
   #limits = {
     text: new RateLimiter(TEXT_BURST, TEXT_REFILL_MS),
     action: new RateLimiter(ACTION_BURST, ACTION_REFILL_MS),
+    drawing: new RateLimiter(DRAWING_BURST, DRAWING_REFILL_MS),
   }
 
   readonly #room: Room
@@ -74,8 +79,7 @@ export class GameRoom extends Server<Env> {
       track: e => this.env.ANALYTICS?.writeDataPoint(dataPoint(this.name, e)),
       allow: (kind, playerId) => this.#limits[kind].take(playerId),
       forgetLimits: (playerId) => {
-        this.#limits.text.forget(playerId)
-        this.#limits.action.forget(playerId)
+        for (const limit of Object.values(this.#limits)) limit.forget(playerId)
       },
     } satisfies Omit<Room, 'name' | 'state' | 'canvas'>
     return Object.defineProperties(actions, {
@@ -146,12 +150,12 @@ export class GameRoom extends Server<Env> {
   }
 
   async getConnectionTags(_connection: Connection, ctx: ConnectionContext) {
-    const playerId = await playerIdFor(this.name, new URL(ctx.request.url))
+    const playerId = await playerIdFor(this.name, ctx.request)
     return playerId ? [playerId] : []
   }
 
   onConnect(connection: Connection, ctx: ConnectionContext) {
-    return connect(this.#room, connection, new URL(ctx.request.url))
+    return connect(this.#room, connection, ctx.request)
   }
 
   onClose(connection: Connection) {

@@ -15,6 +15,7 @@ import {
   isColorLimit,
   isDrawingMessage,
   isFreehand,
+  isHexColor,
   isLanguage,
   isOpaque,
   isRoomCode,
@@ -33,13 +34,13 @@ import {
 } from '#shared/utils/protocol'
 
 describe('room codes', () => {
-  it('accepts eight lowercase hex characters', () => {
-    expect(isRoomCode(crypto.randomUUID().slice(0, 8))).toBe(true)
-    expect(isRoomCode('0a1b2c3d')).toBe(true)
+  it('accepts twelve lowercase hex characters', () => {
+    expect(isRoomCode(crypto.randomUUID().replaceAll('-', '').slice(0, 12))).toBe(true)
+    expect(isRoomCode('0a1b2c3d4e5f')).toBe(true)
   })
 
   it('rejects anything else', () => {
-    for (const code of ['', 'abc', '0a1b2c3', '0a1b2c3d4', '0A1B2C3D', 'zzzzzzzz', '0a1b-c3d', '../0a1b2'])
+    for (const code of ['', 'abc', '0a1b2c3d', '0a1b2c3d4e5', '0a1b2c3d4e5f6', '0A1B2C3D4E5F', 'zzzzzzzzzzzz', '0a1b-c3d4e5f', '../0a1b2c3d4'])
       expect(isRoomCode(code), code).toBe(false)
   })
 })
@@ -57,6 +58,14 @@ describe('name colours', () => {
       expect(parseNameColor(defaultNameColor(id))).toBe(defaultNameColor(id))
     }
     expect(new Set(ids.map(defaultNameColor)).size).toBe(ids.length)
+  })
+})
+
+describe('brush colours', () => {
+  it('accepts hex only, which every palette colour is', () => {
+    for (const value of [...PALETTE, '#fff', '#ABC123']) expect(isHexColor(value)).toBe(true)
+    for (const value of ['', 'red', 'transparent', 'url(#x)', '#ffff', '#1f8f95ff', '#fff ', '#ggg', null, 3])
+      expect(isHexColor(value)).toBe(false)
   })
 })
 

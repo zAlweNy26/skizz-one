@@ -7,6 +7,7 @@ import {
   preferredLanguage,
   PROTOCOL_VERSION,
   ROOM_FULL_CLOSE_CODE,
+  SOCKET_PROTOCOL,
 } from '#shared/utils/protocol'
 
 /** A line in the chat panel. System lines keep their i18n key rather than text. */
@@ -167,9 +168,9 @@ export function useGameSocket(roomId: MaybeRefOrGetter<string>) {
       protocol: window.location.protocol === 'https:' ? 'wss' : 'ws',
       party: 'game-room',
       room,
+      protocols: () => [SOCKET_PROTOCOL, token.value],
       query: () => ({
         v: String(PROTOCOL_VERSION),
-        token: token.value,
         name: nickname.value,
         avatar: avatar.value,
         color: nameColor.value,

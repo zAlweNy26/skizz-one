@@ -7,6 +7,7 @@ import {
   DRAW_FLUSH_MS,
   DRAW_FLUSH_POINTS,
   isFreehand,
+  isHexColor,
   isOpaque,
   POINT_STRIDE,
   quantize,
@@ -33,15 +34,16 @@ function toWireBrush(brush: Brush): WireBrush {
     dasharray: brush.dasharray,
     arrowEnd: brush.arrowEnd,
     cornerRadius: brush.cornerRadius,
-    fill: brush.fill,
+    // drauu's own word for no fill is `transparent`, which isn't a colour on the wire.
+    fill: isHexColor(brush.fill) ? brush.fill : undefined,
   }
 }
 
-/** A group styled the way drauu styles this brush's path. */
+/** A group styled the way drauu styles this brush's path. A colour that isn't one is left out. */
 function createStrokeGroup(brush: WireBrush): SVGGElement {
   const el = document.createElementNS(SVG_NS, 'g')
-  el.setAttribute('fill', brush.fill ?? 'transparent')
-  el.setAttribute('stroke', brush.color)
+  el.setAttribute('fill', isHexColor(brush.fill) ? brush.fill : 'transparent')
+  if (isHexColor(brush.color)) el.setAttribute('stroke', brush.color)
   el.setAttribute('stroke-width', String(brush.size))
   el.setAttribute('stroke-linecap', 'round')
   if (brush.mode === 'highlighter') {

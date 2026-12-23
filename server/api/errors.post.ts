@@ -2,6 +2,16 @@ import { clip, reportPath } from '#shared/utils/reports'
 
 /** Logs a browser error, as sent by `app/plugins/error-report.client.ts`, to Workers Logs. */
 export default defineEventHandler(async (event) => {
+  const address = getRequestHeader(event, 'cf-connecting-ip')
+  if (!address) {
+    setResponseStatus(event, 400)
+    return null
+  }
+  if (!allowReport(address)) {
+    setResponseStatus(event, 429)
+    return null
+  }
+
   const report = await readReport(event)
   if (!isRecord(report) || typeof report.message !== 'string') {
     setResponseStatus(event, 400)

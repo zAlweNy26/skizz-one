@@ -5,6 +5,7 @@ import {
   MAX_NAME_LENGTH,
   OUTDATED_CLOSE_CODE,
   PROTOCOL_VERSION,
+  SOCKET_PROTOCOL,
 } from '#shared/utils/protocol'
 import { createWorld, ROOM, seat } from '#test/realtime/harness'
 
@@ -23,7 +24,7 @@ describe('joining', () => {
   it('gives the same token a different id in another room', async () => {
     const world = createWorld()
     const here = await world.join('Alice')
-    const there = await world.join('Alice', { room: 'ffff0000' })
+    const there = await world.join('Alice', { room: 'ffff00001111' })
     expect(here.id).not.toBe(there.id)
   })
 
@@ -60,12 +61,12 @@ describe('joining', () => {
     expect(carol.state!.language).toBe('en')
   })
 
-  it('trims and caps names, and falls back to the name as avatar seed', async () => {
+  it('trims and caps names, and falls back to the public id as avatar seed', async () => {
     const world = createWorld()
     const long = await world.join(`  ${'x'.repeat(40)}  `, { token: 'long' })
     const me = long.state!.players.find(p => p.id === long.id)!
     expect(me.name).toBe('x'.repeat(MAX_NAME_LENGTH))
-    expect(me.avatar).toBe(me.name)
+    expect(me.avatar).toBe(long.id)
 
     const seeded = await world.join('Seeded', { avatar: 'fox' })
     expect(seeded.state!.players.find(p => p.id === seeded.id)!.avatar).toBe('fox')
@@ -120,6 +121,23 @@ describe('joining', () => {
     expect(alice.state!.players.map(p => p.name)).toEqual(['Alice'])
   })
 
+  it('tells a client from before the longer room codes to reload', async () => {
+    const world = createWorld()
+    const stale = await world.join('Stale', { room: 'a1b2c3d4', version: '2' })
+    expect(stale.closed?.code).toBe(OUTDATED_CLOSE_CODE)
+    await expect(world.join('Alice', { room: 'a1b2c3d4' })).rejects.toThrow('404')
+  })
+
+  it('takes the token from the subprotocol header only, and never repeats it', async () => {
+    const world = createWorld()
+    const path = `/parties/game-room/${ROOM}?name=Alice&v=${PROTOCOL_VERSION}`
+    expect((await world.request(`${path}&token=t`)).webSocket?.closed?.code).toBe(1008)
+
+    const res = await world.request(path, undefined, 't')
+    expect(res.webSocket?.closed).toBeNull()
+    expect(res.headers.get('Sec-WebSocket-Protocol')).toBe(SOCKET_PROTOCOL)
+  })
+
   it('ignores frames it cannot read', async () => {
     const world = createWorld()
     const [alice, bob] = await seat(world, 'Alice', 'Bob')
@@ -133,7 +151,7 @@ describe('joining', () => {
 describe('the worker', () => {
   it('only lets allowed origins open a socket', async () => {
     const world = createWorld({ ALLOWED_ORIGINS: 'https://skizz.app, http://localhost:3000' })
-    const evil = await world.request(`/parties/game-room/${ROOM}?token=t&name=Eve`, 'https://evil.example')
+    const evil = await world.request(`/parties/game-room/${ROOM}?name=Eve`, 'https://evil.example', 't')
     expect(evil.status).toBe(403)
 
     const local = await world.join('Dev', { origin: 'http://localhost:3000' })
@@ -142,7 +160,7 @@ describe('the worker', () => {
 
   it('rejects malformed room codes and unknown paths', async () => {
     const world = createWorld()
-    expect((await world.request('/parties/game-room/NOT-A-CODE?token=t&name=A')).status).toBe(404)
+    expect((await world.request('/parties/game-room/NOT-A-CODE?name=A')).status).toBe(404)
     expect((await world.request('/parties/lobby/other')).status).toBe(404)
     expect((await world.request('/elsewhere')).status).toBe(404)
   })

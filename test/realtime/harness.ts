@@ -2,10 +2,10 @@ import type { ClientMessage, GameState, PublicRoom, QuickPlayPick, ServerMessage
 import type { FakeWebSocket } from '#test/realtime/runtime'
 import { vi } from 'vitest'
 import worker, { GameRoom, Lobby } from '#realtime/index'
-import { PROTOCOL_VERSION } from '#shared/utils/protocol'
+import { PROTOCOL_VERSION, SOCKET_PROTOCOL } from '#shared/utils/protocol'
 import { FakeNamespace } from '#test/realtime/runtime'
 
-export const ROOM = 'a1b2c3d4'
+export const ROOM = 'a1b2c3d4e5f6'
 
 type Of<M extends { t: string }, T extends M['t']> = Extract<M, { t: T }>
 
@@ -127,9 +127,13 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
     }
   }
 
-  async function connect(path: string, origin?: string) {
+  async function connect(path: string, origin?: string, token?: string) {
     const res = await worker.fetch(new Request(`https://skizz.app${path}`, {
-      headers: { Upgrade: 'websocket', ...(origin ? { Origin: origin } : {}) },
+      headers: {
+        Upgrade: 'websocket',
+        ...(origin ? { Origin: origin } : {}),
+        ...(token ? { 'Sec-WebSocket-Protocol': `${SOCKET_PROTOCOL}, ${token}` } : {}),
+      },
     }), env) as Response & { webSocket: FakeWebSocket | null }
     await settle()
     return res
@@ -163,8 +167,8 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
     /** Analytics Engine data points written so far, oldest first. */
     events,
 
-    request(path: string, origin?: string) {
-      return connect(path, origin)
+    request(path: string, origin?: string, token?: string) {
+      return connect(path, origin, token)
     },
 
     async join(name: string, options: JoinOptions = {}) {
@@ -178,11 +182,11 @@ export function createWorld(vars: { ALLOWED_ORIGINS?: string } = {}) {
         public: options.public ? '1' : null,
         lang: options.lang,
       }
-      const params = new URLSearchParams({ token, name })
+      const params = new URLSearchParams({ name })
       for (const [key, value] of Object.entries(optional))
         if (value) params.set(key, value)
 
-      const res = await connect(`/parties/game-room/${room}?${params}`, options.origin)
+      const res = await connect(`/parties/game-room/${room}?${params}`, options.origin, token)
       if (!res.webSocket) throw new Error(`join failed with ${res.status}`)
       const client = res.webSocket
       const player = new Player(

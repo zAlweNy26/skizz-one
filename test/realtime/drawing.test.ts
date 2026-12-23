@@ -58,6 +58,91 @@ describe('streaming strokes', () => {
   })
 })
 
+describe('drawing messages the room refuses', () => {
+  it('drops strokes that aren\'t shaped like one', async () => {
+    const world = createWorld()
+    const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    bob!.clear()
+
+    for (const msg of [
+      { t: 'strokeStart', id: 's1' },
+      { t: 'strokeStart', id: 7, brush },
+      { t: 'strokeStart', id: 'x'.repeat(65), brush },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, size: '16' } },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, dasharray: 4 } },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, color: 'red' } },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, color: 'url(#x)' } },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, fill: 'url(https://example.com/x)' } },
+      { t: 'strokeStart', id: 's1', brush: { ...brush, fill: 'transparent' } },
+      { t: 'draw', id: 's1', pts: 'nope' },
+      { t: 'draw', id: 's1', pts: [] },
+      { t: 'draw', id: 's1', pts: [1, 2] },
+      { t: 'draw', id: 's1', pts: [1, 2, null] },
+      { t: 'draw', id: 's1', pts: Array.from({ length: 60_000 }).fill(1) },
+    ]) await drawer.sendUntyped(msg)
+    expect(bob!.messages).toEqual([])
+  })
+
+  it('limits how fast the drawer can send them', async () => {
+    const world = createWorld()
+    const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    for (let i = 0; i < 400; i++) await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    expect(bob!.all('draw')).toHaveLength(300)
+
+    await world.advance(1_000)
+    await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    expect(bob!.all('draw')).toHaveLength(301)
+  })
+
+  it('reads no long message from the drawer unless it is one that holds a drawing', async () => {
+    const world = createWorld()
+    const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    bob!.clear()
+    const parse = vi.spyOn(JSON, 'parse')
+    const svg = 'x'.repeat(64_000)
+    await drawer.sendRaw(`{"t":"draw","id":"s1","pts":[1,2,3],"svg":"${svg}"}`)
+    await drawer.sendRaw(`{"t":"strokeStart","id":"s1","brush":${JSON.stringify(brush)},"svg":"${svg}"}`)
+    expect(parse).not.toHaveBeenCalled()
+
+    await drawer.sendRaw(`{"t":"canvas","svg":"${svg}","t":"draw","id":"s1","pts":[1,2,3]}`)
+    expect(bob!.messages).toEqual([])
+    const path = `<path d="M 0,0 ${'L 1,1 '.repeat(12_000)}"/>`
+    await drawer.send({ t: 'commit', id: 's1', svg: path })
+    expect(bob!.all('commit')).toHaveLength(1)
+  })
+
+  it('drops drawing messages it won\'t use without reading them', async () => {
+    const world = createWorld()
+    const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    const parse = vi.spyOn(JSON, 'parse')
+    await bob!.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    expect(parse).not.toHaveBeenCalled()
+
+    for (let i = 0; i < 300; i++) await drawer.sendUntyped({ t: 'draw' })
+    parse.mockClear()
+    await drawer.send({ t: 'draw', id: 's1', pts: [1, 2, 3] })
+    expect(parse).not.toHaveBeenCalled()
+  })
+
+  it('takes a drawing frame only when its type comes first', async () => {
+    const world = createWorld()
+    const { drawer, guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    bob!.clear()
+    await drawer.sendRaw('{"id":"s1","t":"draw","pts":[1,2,3]}')
+    expect(bob!.messages).toEqual([])
+    await drawer.sendRaw('{"t":"draw","id":"s1","pts":[1,2,3]}')
+    expect(bob!.all('draw')).toHaveLength(1)
+  })
+
+  it('reads nothing longer than a chat line needs from anyone else', async () => {
+    const world = createWorld()
+    const { guessers: [bob] } = await startDrawing(await seat(world, 'Alice', 'Bob'))
+    const parse = vi.spyOn(JSON, 'parse')
+    await bob!.sendRaw(`"${'x'.repeat(64_000)}"`)
+    expect(parse).not.toHaveBeenCalled()
+  })
+})
+
 describe('sanitising', () => {
   it('strips script from drawings but keeps drauu\'s own markup', async () => {
     const world = createWorld()

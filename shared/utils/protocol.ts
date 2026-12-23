@@ -1,5 +1,8 @@
 /** Bump when a change breaks clients or servers built before it; the room turns other versions away. */
-export const PROTOCOL_VERSION = 2
+export const PROTOCOL_VERSION = 3
+
+/** WebSocket subprotocol the room answers with. A client offers it followed by its secret player token. */
+export const SOCKET_PROTOCOL = 'skizz'
 
 /** SVG user-space the canvas is drawn in. */
 export const CANVAS_WIDTH = 1600
@@ -28,6 +31,13 @@ export function parseNameColor(value: unknown) {
   return typeof value === 'string' && NAME_COLOR.test(value) ? value.toLowerCase() : null
 }
 
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** Whether `value` is a `#rgb` or `#rrggbb` colour, the only kind a brush may carry. */
+export function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && HEX_COLOR.test(value)
+}
+
 /** A stable colour for a player who didn't pick one. */
 export function defaultNameColor(id: string): string {
   let hash = 0
@@ -36,7 +46,7 @@ export function defaultNameColor(id: string): string {
 }
 
 /** Room codes are this many lowercase hex characters. */
-export const ROOM_CODE_LENGTH = 8
+export const ROOM_CODE_LENGTH = 12
 
 const ROOM_CODE = new RegExp(`^[0-9a-f]{${ROOM_CODE_LENGTH}}$`)
 
@@ -63,6 +73,7 @@ export type DrawingMode
 /** The parts of drauu's brush a watcher needs to reproduce a preview. */
 export interface WireBrush {
   mode: DrawingMode
+  /** Hex, as is `fill`; no fill leaves a shape hollow. */
   color: string
   size: number
   opacity?: number

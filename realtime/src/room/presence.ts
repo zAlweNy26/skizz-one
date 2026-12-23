@@ -1,11 +1,12 @@
 import type { Connection } from 'partyserver'
 import type { Room } from '#realtime/room/context'
-import type { StoredPlayer } from '#realtime/room/state'
+import type { RoomState, StoredPlayer } from '#realtime/room/state'
 import type { RoundPhase } from '#shared/utils/protocol'
 import { checkPauseVotes } from '#realtime/room/pause'
 import { armRound, endRoundIfEveryoneGuessed, finishGame, sendChoices, setAlarm } from '#realtime/room/round'
 import {
   drawMs,
+  dropOldestDeparted,
   isActive,
   playerIdOf,
   pruneDeparted,
@@ -30,6 +31,7 @@ import {
   PROTOCOL_VERSION,
   PUBLIC_ROOM_CAP,
   ROOM_FULL_CLOSE_CODE,
+  SOCKET_PROTOCOL,
 } from '#shared/utils/protocol'
 
 /** Longest secret a client may identify itself with. */
@@ -38,11 +40,20 @@ const MAX_TOKEN_LENGTH = 64
 /** Hex characters of a player's public id. */
 const PLAYER_ID_LENGTH = 32
 
+/** Sockets one player can keep open in a room, e.g. in several tabs. */
+const MAX_SOCKETS_PER_PLAYER = 4
+
 const IN_GAME_PHASES: readonly RoundPhase[] = ['choosing', 'drawing', 'intermission']
 
+/** The secret token a client sends next to `SOCKET_PROTOCOL` in the `Sec-WebSocket-Protocol` header. */
+function tokenOf(request: Request) {
+  const offered = request.headers.get('Sec-WebSocket-Protocol')?.split(',').map(p => p.trim()) ?? []
+  return offered.find(p => p !== SOCKET_PROTOCOL)
+}
+
 /** The public id for a client's secret token in room `room`: the only id anyone else ever sees. */
-export async function playerIdFor(room: string, url: URL) {
-  const token = url.searchParams.get('token')
+export async function playerIdFor(room: string, request: Request) {
+  const token = tokenOf(request)
   if (!token || token.length > MAX_TOKEN_LENGTH) return null
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${room}:${token}`))
   return [...new Uint8Array(digest)]
@@ -52,11 +63,17 @@ export async function playerIdFor(room: string, url: URL) {
 }
 
 /** Who a connecting socket says it is, or null without a token or a name. */
-async function identify(room: string, url: URL) {
-  const id = await playerIdFor(room, url)
+async function identify(room: string, request: Request) {
+  const url = new URL(request.url)
+  const id = await playerIdFor(room, request)
   const name = maskProfanity((url.searchParams.get('name') ?? '').trim().slice(0, MAX_NAME_LENGTH).trim())
-  const avatar = (url.searchParams.get('avatar') ?? '').trim().slice(0, MAX_AVATAR_LENGTH) || name
-  return id && name ? { id, name, avatar, color: parseNameColor(url.searchParams.get('color')) ?? defaultNameColor(id) } : null
+  if (!id || !name) return null
+  return {
+    id,
+    name,
+    avatar: (url.searchParams.get('avatar') ?? '').trim().slice(0, MAX_AVATAR_LENGTH) || id,
+    color: parseNameColor(url.searchParams.get('color')) ?? defaultNameColor(id),
+  }
 }
 
 export function closeKicked(room: Room, connection: Connection) {
@@ -69,6 +86,15 @@ export function sendCustomWords(room: Room) {
   if (!s.hostId) return
   for (const conn of room.connectionsOf(s.hostId))
     room.send(conn, { t: 'customWords', words: s.customWords })
+}
+
+function roomCap(s: RoomState) {
+  return s.public ? PUBLIC_ROOM_CAP : PRIVATE_ROOM_CAP
+}
+
+/** Whether a room can't take this player. Those who left don't count, though they keep their score. */
+function isFull(s: RoomState, playerId: string) {
+  return !s.players[playerId]?.connected && seated(s).length >= roomCap(s)
 }
 
 /** Give a newcomer a seat, or a returning player theirs back. True when they were already seated. */
@@ -87,6 +113,7 @@ function seat(room: Room, visitor: Pick<StoredPlayer, 'id' | 'name' | 'avatar' |
       const language = url.searchParams.get('lang')
       if (isLanguage(language)) s.language = language
     }
+    if (s.order.length >= 2 * roomCap(s)) dropOldestDeparted(s)
     s.players[visitor.id] = { ...visitor, points: 0, guessed: false, connected: true }
     s.order.push(visitor.id)
     room.log('info', 'joined', { name: visitor.name })
@@ -127,14 +154,15 @@ function catchUp(room: Room, connection: Connection, playerId: string) {
   if (s.phase === 'choosing') sendChoices(room, connection)
 }
 
-export async function connect(room: Room, connection: Connection, url: URL) {
+export async function connect(room: Room, connection: Connection, request: Request) {
+  const url = new URL(request.url)
   if (url.searchParams.get('v') !== String(PROTOCOL_VERSION)) {
     room.send(connection, { t: 'outdated' })
     connection.close(OUTDATED_CLOSE_CODE, 'outdated client')
     return
   }
 
-  const visitor = await identify(room.name, url)
+  const visitor = await identify(room.name, request)
   if (!visitor) {
     connection.close(1008, 'token and name are required')
     return
@@ -143,10 +171,16 @@ export async function connect(room: Room, connection: Connection, url: URL) {
   const s = room.state
   if (s.banned.includes(visitor.id)) return closeKicked(room, connection)
 
+  const others = room.connectionsOf(visitor.id)
+    .filter(c => c !== connection && c.readyState === WebSocket.OPEN)
+  if (others.length >= MAX_SOCKETS_PER_PLAYER) {
+    connection.close(1008, 'too many connections')
+    return
+  }
+
   setPlayerId(connection, visitor.id)
 
-  const cap = s.public ? PUBLIC_ROOM_CAP : PRIVATE_ROOM_CAP
-  if (!s.players[visitor.id]?.connected && seated(s).length >= cap) {
+  if (isFull(s, visitor.id)) {
     room.send(connection, { t: 'roomFull' })
     connection.close(ROOM_FULL_CLOSE_CODE, 'room is full')
     return
