@@ -92,7 +92,7 @@ useSchemaOrg([
       <UColorModeButton size="lg" variant="outline" />
     </div>
 
-    <div class="grow grid place-items-center px-4 pt-20 pb-8">
+    <div id="content" class="grow grid place-items-center px-4 pt-20 pb-8" tabindex="-1">
       <div class="w-full max-w-md flex flex-col items-center gap-10">
         <header class="flex flex-col items-center gap-4 text-center">
           <SketchFrame
@@ -128,7 +128,7 @@ useSchemaOrg([
                 v-model="code" class="w-full" :placeholder="$t('home.codePlaceholder')"
                 @keyup.enter="join()" />
               <UButton :ui="{ label: 'hidden sm:block' }"
-                       :label="$t('home.join')" icon="i-lucide-log-in"
+                       :label="$t('home.join')" :aria-label="$t('home.join')" icon="i-lucide-log-in"
                        :color="invitedCode ? 'secondary' : 'primary'" :variant="invitedCode ? 'solid' : 'soft'"
                        :disabled="!nameOk || !validCode" @click="join()" />
             </UFieldGroup>

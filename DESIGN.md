@@ -226,7 +226,7 @@ classes. The colour swatches are the one data-coloured exception: their fill is 
 - **Press:** a 150ms squash to 95% scale on `:active` (ease-out-quart), removed under reduced motion. No hover lift, no elastic.
 
 ### Inputs / Fields
-- **Style:** paper fill, 2px inset ring of ink at 35%, 0.625rem radius, size `lg`.
+- **Style:** paper fill, 2px inset ring of ink at 55% (3.7:1 on paper), 0.625rem radius, size `lg`.
 - **Focus:** the bordeaux focus ring, traced over once by an unsteady hand: a second inset stroke offset by 1.5px (`sketch-field` in theme.css) makes the line heavier on two sides. It never grows outside the field. The chat input switches to the mint "highlight" ring and a lock icon while it's the private channel, and the extra stroke follows that colour.
 - **Leading icon:** says who reads what you type: a speech bubble (public), a lightbulb (guessing), a lock (private) or pause (on hold).
 

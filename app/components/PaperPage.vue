@@ -16,7 +16,8 @@ useSeoMeta({
         <img src="/favicon.svg" alt="SkizzOne" class="size-16">
       </ULink>
 
-      <SketchFrame :radius="22" :strokeWidth="3" class="w-full p-6 sm:p-8 flex flex-col gap-6">
+      <SketchFrame
+        id="content" :radius="22" :strokeWidth="3" class="w-full p-6 sm:p-8 flex flex-col gap-6" tabindex="-1">
         <slot />
 
         <UButton

@@ -53,6 +53,9 @@ const timerTone = computed(() => props.state?.paused
   ? 'warning'
   : props.secondsLeft !== null && props.secondsLeft <= 10 ? 'error' : 'calm')
 
+/** Read out once, as the last ten seconds begin. */
+const lowTime = computed(() => props.state?.phase === 'drawing' && timerTone.value === 'error')
+
 const timerFill = computed(() => ({
   warning: 'color-mix(in oklab, var(--ui-color-warning-300) 70%, var(--paper))',
   error: 'color-mix(in oklab, var(--ui-color-error-300) 70%, var(--paper))',
@@ -69,7 +72,7 @@ const timerFill = computed(() => ({
         <span
           aria-hidden="true" class="tracking-widest sm:tracking-word phone-landscape:tracking-widest"
           :style="{ fontSize: `${scale}em` }">{{ shown }}</span>
-        <span class="sr-only">{{ spoken }}</span>
+        <span class="sr-only" role="status">{{ spoken }}</span>
       </p>
       <UTooltip v-if="lengths.length" :text="$t('header.wordLengths', lengths.length)">
         <SketchFrame
@@ -86,7 +89,7 @@ const timerFill = computed(() => ({
       v-if="secondsLeft !== null" shape="circle" :fill="timerFill" :strokeWidth="3"
       class="size-14 shrink-0 grid place-content-center lg:size-18 phone-landscape:size-12"
       :class="{ 'text-(--ink-fixed)': timerTone !== 'calm' }"
-      role="timer" :aria-label="`${secondsLeft}s`">
+      role="timer" :aria-label="$t('header.secondsLeft', secondsLeft)">
       <span
         :key="timerTone === 'error' ? secondsLeft : 'steady'"
         class="font-display font-extrabold text-xl tabular-nums lg:text-2xl"
@@ -94,6 +97,7 @@ const timerFill = computed(() => ({
         {{ secondsLeft }}
       </span>
     </SketchFrame>
+    <span class="sr-only" role="status">{{ lowTime ? $t('header.lowTime') : '' }}</span>
     <DrawingRules
       v-if="state?.phase === 'drawing'" :noUndo="rules.noUndo" :noEraser="rules.noEraser" :colors="rules.colors" />
   </div>

@@ -27,6 +27,7 @@ const options = computed(() => {
       ...option,
       count,
       picked,
+      countKey: `reactions.${option.reaction}Count`,
       badgeColor: count ? option.color : 'neutral' as const,
       buttonColor: picked ? option.color : 'neutral' as const,
       variant: picked ? 'solid' as const : 'ghost' as const,
@@ -44,8 +45,8 @@ const options = computed(() => {
       <template v-for="option in options" :key="option.reaction">
         <UBadge
           v-if="isDrawer" variant="soft" :color="option.badgeColor" :icon="option.icon"
-          :size="isDesktop ? 'xl' : 'lg'" class="font-display font-bold tabular-nums"
-          :aria-label="$t(`reactions.${option.reaction}Count`, option.count)">
+          :size="isDesktop ? 'xl' : 'lg'" class="font-display font-bold tabular-nums" role="img"
+          :aria-label="$t(option.countKey, option.count)">
           <span :key="option.count" class="pop-in">{{ option.count }}</span>
         </UBadge>
         <UButton
@@ -53,7 +54,8 @@ const options = computed(() => {
           :size="isDesktop ? 'md' : 'sm'" :color="option.buttonColor" :variant="option.variant"
           class="justify-center font-display font-bold tabular-nums"
           :icon="option.icon" :label="String(option.count)"
-          :aria-label="$t(`reactions.${option.reaction}`)" :aria-pressed="option.picked"
+          :aria-label="`${$t(`reactions.${option.reaction}`)}. ${$t(option.countKey, option.count)}`"
+          :aria-pressed="option.picked"
           @click="$emit('react', option.next)" />
       </template>
     </SketchFrame>

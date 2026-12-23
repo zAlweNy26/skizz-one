@@ -24,7 +24,9 @@ function join() {
 <template>
   <RoomGame v-if="joined" />
 
-  <main v-else-if="!validCode" class="min-h-dvh grid place-items-center px-4 py-8">
+  <main
+    v-else-if="!validCode" id="content" class="min-h-dvh grid place-items-center px-4 py-8"
+    tabindex="-1">
     <SketchFrame :radius="22" :strokeWidth="3" class="w-full max-w-md p-6 sm:p-8 flex flex-col items-center gap-4">
       <UIcon name="i-lucide-search-x" class="size-12 text-warning" />
       <h1 class="font-display font-extrabold text-2xl text-center">
@@ -43,7 +45,8 @@ function join() {
         <img src="/favicon.svg" alt="SkizzOne" class="size-16">
       </ULink>
 
-      <SketchFrame :radius="22" :strokeWidth="3" class="w-full p-6 sm:p-8 flex flex-col gap-6">
+      <SketchFrame
+        id="content" :radius="22" :strokeWidth="3" class="w-full p-6 sm:p-8 flex flex-col gap-6" tabindex="-1">
         <div class="flex flex-col gap-1">
           <h1 class="font-display font-extrabold text-3xl">
             {{ $t('join.title') }}

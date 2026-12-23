@@ -37,7 +37,7 @@ export default defineAppConfig({
           lg: { base: 'py-3' },
         },
         variant: {
-          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/35',
+          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/55',
         },
       },
       compoundVariants: [
@@ -54,7 +54,7 @@ export default defineAppConfig({
           lg: { base: 'py-3' },
         },
         variant: {
-          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/35',
+          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/55',
         },
       },
       compoundVariants: [
@@ -70,7 +70,7 @@ export default defineAppConfig({
           lg: { base: 'py-3' },
         },
         variant: {
-          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/35',
+          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/55',
         },
       },
       compoundVariants: [
@@ -86,7 +86,7 @@ export default defineAppConfig({
           lg: { base: 'py-3' },
         },
         variant: {
-          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/35',
+          outline: 'text-highlighted bg-default ring-2 ring-inset ring-(--ink)/55',
         },
       },
       compoundVariants: [

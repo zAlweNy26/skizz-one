@@ -23,8 +23,14 @@ export function useDrawingTools(
   const noEraser = computed(() => rules.value.noEraser)
   const colors = computed<readonly string[]>(() => (rules.value.colors.length ? rules.value.colors : PALETTE))
 
+  /** Clear was picked and waits for a yes. */
+  const confirmingClear = ref(false)
+
   watch([canDraw, colors, noEraser], () => {
-    if (!canDraw.value) return
+    if (!canDraw.value) {
+      confirmingClear.value = false
+      return
+    }
     if (!colors.value.includes(brush.value.color)) brush.value.color = colors.value[0]!
     if (noEraser.value && brush.value.mode === 'eraseLine') brush.value.mode = 'draw'
   }, { immediate: true })
@@ -42,6 +48,15 @@ export function useDrawingTools(
     sync.syncCanvas()
   }
 
+  function askClear() {
+    if (canDraw.value && !noUndo.value) confirmingClear.value = true
+  }
+
+  function clearCanvas() {
+    confirmingClear.value = false
+    edit(clear, true)
+  }
+
   const modes = computed(() => (noEraser.value ? MODE_TOOLS.filter(tool => tool.mode !== 'eraseLine') : MODE_TOOLS))
   const cursor = computed(() => MODE_TOOLS.find(tool => tool.mode === brush.value.mode)?.cursor ?? 'cursor-pencil')
 
@@ -50,17 +65,22 @@ export function useDrawingTools(
     : [
         { key: 'U', icon: 'i-lucide-undo-2', label: 'canvas.tools.undo', color: 'neutral', disabled: !canUndo.value, run: () => edit(undo, canUndo.value) },
         { key: 'R', icon: 'i-lucide-redo-2', label: 'canvas.tools.redo', color: 'neutral', disabled: !canRedo.value, run: () => edit(redo, canRedo.value) },
-        { key: 'D', icon: 'i-lucide-trash-2', label: 'canvas.tools.clear', color: 'error', disabled: false, run: () => edit(clear, true) },
+        { key: 'D', icon: 'i-lucide-trash-2', label: 'canvas.tools.clear', color: 'error', disabled: false, run: askClear },
       ] as const)
 
-  defineShortcuts({
-    b: () => selectMode('draw'),
-    f: () => selectMode('bucket'),
-    e: () => selectMode('eraseLine'),
-    u: () => edit(undo, canUndo.value),
-    r: () => edit(redo, canRedo.value),
-    d: () => edit(clear, true),
-  })
+  const activeElement = useActiveElement()
+  const drawingFocused = computed(() => Boolean(activeElement.value?.closest('[data-drawing-area]')))
 
-  return { brush: brush as Ref<Brush>, colors, modes, actions, cursor, selectMode }
+  defineShortcuts(computed(() => (drawingFocused.value
+    ? {
+        b: () => selectMode('draw'),
+        f: () => selectMode('bucket'),
+        e: () => selectMode('eraseLine'),
+        u: () => edit(undo, canUndo.value),
+        r: () => edit(redo, canRedo.value),
+        d: askClear,
+      }
+    : {})))
+
+  return { brush: brush as Ref<Brush>, colors, modes, actions, cursor, confirmingClear, selectMode, clearCanvas }
 }

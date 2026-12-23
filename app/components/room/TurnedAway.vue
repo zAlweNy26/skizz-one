@@ -12,7 +12,7 @@ async function reloadApp() {
 </script>
 
 <template>
-  <main class="min-h-dvh grid place-items-center px-4 py-8">
+  <main id="content" class="min-h-dvh grid place-items-center px-4 py-8" tabindex="-1">
     <SketchFrame :radius="22" :strokeWidth="3" class="w-full max-w-md p-6 sm:p-8 flex flex-col items-center gap-4">
       <UIcon v-if="reason === 'kicked'" name="i-lucide-user-x" class="size-12 text-error" />
       <UIcon v-else-if="reason === 'outdated'" name="i-lucide-sparkles" class="size-12 text-secondary" />

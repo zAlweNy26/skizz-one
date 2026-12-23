@@ -12,7 +12,10 @@
     "hint": "Word to guess",
     "blank": "blank",
     "roundShort": "{round}/{total}",
-    "menu": "Game menu"
+    "menu": "Game menu",
+    "lowTime": "10 seconds left",
+    "secondsLeft": "{n} second left | {n} seconds left",
+    "skip": "Skip to content"
   },
   "share": {
     "title": "Game link copied to clipboard",
@@ -88,7 +91,18 @@
       "clear": "Clear canvas"
     },
     "brush": "Colour and brush size",
-    "download": "Download drawing"
+    "download": "Download drawing",
+    "area": "Drawing canvas",
+    "keys": "Arrow keys move the cursor. Space or Enter starts and ends a line. Escape drops it.",
+    "stroke": {
+      "started": "Line started",
+      "ended": "Line ended",
+      "dropped": "Line dropped"
+    },
+    "clear": {
+      "title": "Clear the canvas?",
+      "description": "The whole drawing goes away for everyone."
+    }
   },
   "chat": {
     "guessPlaceholder": "Type your guess here...",
@@ -96,7 +110,8 @@
     "privatePlaceholder": "Secret chat for those in the know",
     "pausedPlaceholder": "Game paused — chat away, guesses wait",
     "private": "Private message",
-    "title": "Chat"
+    "title": "Chat",
+    "input": "Your guess or message"
   },
   "players": {
     "points": "{n} point | {n} points",
@@ -203,7 +218,8 @@
   "finished": {
     "title": "Game over — ready for another?",
     "winner": "{name} wins!",
-    "youWin": "You win!"
+    "youWin": "You win!",
+    "results": "Results"
   },
   "reactions": {
     "label": "Rate the drawing",

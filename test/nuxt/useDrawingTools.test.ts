@@ -27,15 +27,16 @@ async function setup(turn: Partial<TurnRules> = {}, drawing = true) {
   const wrapper = await mountSuspended(defineComponent({
     setup() {
       tools = useDrawingTools(drauu as never, sync, canDraw, rules)
-      return () => h('div')
+      return () => h('div', { 'tabindex': -1, 'data-drawing-area': '' }, h('input'))
     },
-  }))
+  }), { attachTo: document.body })
+  wrapper.element.focus()
   mounted.push(wrapper)
   return { tools, drauu, sync, canDraw, rules }
 }
 
 function press(key: string) {
-  window.dispatchEvent(new KeyboardEvent('keydown', { key }))
+  document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
 }
 
 describe('useDrawingTools', () => {
@@ -82,21 +83,45 @@ describe('useDrawingTools', () => {
     const { tools, drauu } = await setup({ noUndo: true })
     expect(tools.actions.value).toEqual([])
     press('d')
+    expect(tools.confirmingClear.value).toBe(false)
     expect(drauu.clear).not.toHaveBeenCalled()
   })
 
   it('answers the keyboard shortcuts only while drawing', async () => {
-    const { drauu, sync, canDraw } = await setup()
+    const { drauu, canDraw } = await setup()
     press('f')
     expect(drauu.brush.value.mode).toBe('bucket')
-    press('d')
-    expect(drauu.clear).toHaveBeenCalledOnce()
-    expect(sync.syncCanvas).toHaveBeenCalledOnce()
 
     canDraw.value = false
     press('b')
     press('u')
     expect(drauu.brush.value.mode).toBe('bucket')
     expect(drauu.undo).not.toHaveBeenCalled()
+  })
+
+  it('ignores the shortcuts while focus is in a field or away from the drawing', async () => {
+    const { drauu } = await setup()
+    document.querySelector('input')!.focus()
+    press('f')
+    ;(document.activeElement as HTMLElement).blur()
+    press('f')
+    expect(drauu.brush.value.mode).toBe('draw')
+  })
+
+  it('clears the canvas only once confirmed', async () => {
+    const { tools, drauu, sync, canDraw } = await setup()
+    press('d')
+    expect(tools.confirmingClear.value).toBe(true)
+    expect(drauu.clear).not.toHaveBeenCalled()
+
+    tools.clearCanvas()
+    expect(tools.confirmingClear.value).toBe(false)
+    expect(drauu.clear).toHaveBeenCalledOnce()
+    expect(sync.syncCanvas).toHaveBeenCalledOnce()
+
+    press('d')
+    canDraw.value = false
+    await nextTick()
+    expect(tools.confirmingClear.value).toBe(false)
   })
 })

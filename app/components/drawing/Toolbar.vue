@@ -11,14 +11,15 @@ defineProps<{
   limited: boolean
 }>()
 
-defineEmits<{ selectMode: [mode: ToolMode] }>()
+defineEmits<{ selectMode: [mode: ToolMode], clear: [] }>()
 
 const brush = defineModel<Brush>('brush', { required: true })
+const confirmingClear = defineModel<boolean>('confirmingClear', { required: true })
 </script>
 
 <template>
   <SketchFrame
-    :radius="16" :strokeWidth="2.5"
+    :radius="16" :strokeWidth="2.5" data-drawing-area
     class="flex flex-wrap items-center justify-between gap-2 p-1.5 lg:gap-4 lg:p-3
       phone-landscape:flex-col phone-landscape:flex-nowrap phone-landscape:gap-1">
     <div class="max-lg:hidden grid gap-1" :class="limited ? 'grid-flow-col' : 'grid-cols-13'">
@@ -89,5 +90,17 @@ const brush = defineModel<Brush>('brush', { required: true })
         </UButton>
       </UTooltip>
     </div>
+
+    <UModal
+      v-model:open="confirmingClear" :title="$t('canvas.clear.title')" :description="$t('canvas.clear.description')">
+      <template #footer="{ close }">
+        <div class="flex w-full justify-end gap-2">
+          <UButton color="neutral" variant="ghost" size="lg" :label="$t('settings.cancel')" @click="close()" />
+          <UButton
+            color="error" size="lg" icon="i-lucide-trash-2" :label="$t('canvas.tools.clear')"
+            @click="$emit('clear')" />
+        </div>
+      </template>
+    </UModal>
   </SketchFrame>
 </template>

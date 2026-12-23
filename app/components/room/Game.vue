@@ -63,12 +63,21 @@ const lobbyCardClass = computed(() => (phase.value === 'lobby'
 const canDraw = computed(() => isDrawer.value && phase.value === 'drawing' && !paused.value)
 const rules = computed(() => state.value?.rules ?? NO_RULES)
 const tools = useDrawingTools(drauu, sync, canDraw, rules)
-const { brush } = tools
+const { brush, confirmingClear } = tools
+const { cursor, visible: cursorShown, drawing: keyStroke, learned, stroke } = useKeyboardDrawing(sketch, drauu, canDraw)
 const sketchClass = computed(() => (canDraw.value ? [tools.cursor.value, 'touch-none'] : 'pointer-events-none'))
 
 useEventListener(sketch, 'touchmove', (event: TouchEvent) => {
   if (canDraw.value) event.preventDefault()
 }, { passive: false })
+
+function focusSketch() {
+  if (canDraw.value) sketch.value?.focus({ preventScroll: true })
+}
+useEventListener(sketch, 'pointerdown', focusSketch)
+watch(canDraw, () => {
+  if (document.activeElement === document.body) focusSketch()
+}, { flush: 'post' })
 
 const hasDrawing = ref(false)
 function checkDrawing() {
@@ -132,6 +141,10 @@ useHead({
       overscroll-y-contain lg:gap-5 lg:h-auto lg:min-h-dvh lg:overflow-visible
       phone-landscape:grid phone-landscape:grid-cols-[auto_auto_minmax(0,1fr)]
       phone-landscape:grid-rows-[auto_auto_minmax(0,1fr)_auto]">
+    <h1 class="sr-only">
+      {{ $t('header.gameId', { id: gameId }) }}
+    </h1>
+
     <RoomHeader
       v-model:muted="muted" :state="state" :you="you" :connected="connected" :gameId="gameId"
       class="phone-landscape:col-start-3 phone-landscape:row-start-1"
@@ -143,12 +156,13 @@ useHead({
       @kick="voteKick" />
 
     <RoomLobbyCard
-      v-if="state && betweenGames"
+      v-if="state && betweenGames" id="content" tabindex="-1"
       :state="state" :isHost="isHost" :customWords="customWords" :class="lobbyCardClass"
       @settings="game.send({ t: 'settings', settings: $event })" @start="game.send({ t: 'start' })"
       @openQr="qrOpen = true" />
 
     <section
+      :id="betweenGames ? undefined : 'content'" tabindex="-1"
       class="flex flex-col flex-1 min-h-0 w-full gap-2
         lg:grid lg:flex-none lg:gap-5 lg:items-start lg:justify-center
         lg:grid-cols-[16rem_minmax(0,max(34rem,calc((100dvh-21rem)*4/3)))]
@@ -171,7 +185,7 @@ useHead({
             phone-landscape:canvas-landscape phone-landscape:col-start-2 phone-landscape:row-span-full
             phone-landscape:self-start"
           :class="{ 'phone-landscape:hidden': phase === 'lobby' }">
-          <div class="relative aspect-4/3 rounded-sm overflow-hidden bg-white">
+          <div class="relative aspect-4/3 rounded-sm overflow-hidden bg-mulberry-200">
             <CanvasOverlay
               :phase="phase" :paused="paused" :isDrawer="isDrawer" :choices="choices" :canReroll="canReroll"
               :drawerName="drawerName" :players="leaderboard" :you="you" :awards="state?.awards ?? []"
@@ -185,18 +199,36 @@ useHead({
               :label="$t('canvas.download')" @click="downloadDrawing()" />
             <svg
               ref="sketch"
-              class="size-full"
+              class="size-full -outline-offset-4"
               :class="sketchClass"
+              :role="canDraw ? 'application' : 'img'" :aria-label="$t('canvas.area')"
+              :aria-describedby="canDraw ? 'canvas-keys' : undefined"
+              :tabindex="canDraw ? 0 : undefined" data-drawing-area
               :viewBox="`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`"
               preserveAspectRatio="xMidYMid meet" />
+            <template v-if="canDraw">
+              <DrawingCursor v-if="cursorShown" :cursor="cursor" :drawing="keyStroke" :color="brush.color" />
+              <p
+                id="canvas-keys"
+                :class="cursorShown && !learned
+                  ? ['absolute top-2 inset-x-2 z-5 mx-auto w-fit px-3 py-1 rounded-sketch bg-(--paper)',
+                     'border-2 border-(--ink) font-semibold text-sm text-center pointer-events-none']
+                  : 'sr-only'">
+                {{ $t('canvas.keys') }}
+              </p>
+              <p class="sr-only" role="status">
+                {{ stroke ? $t(`canvas.stroke.${stroke}`) : '' }}
+              </p>
+            </template>
           </div>
         </SketchFrame>
 
         <DrawingToolbar
-          v-if="canDraw" v-model:brush="brush" :colors="tools.colors.value" :modes="tools.modes.value"
-          :actions="tools.actions.value" :limited="rules.colors.length > 0"
+          v-if="canDraw" v-model:brush="brush" v-model:confirmingClear="confirmingClear"
+          :colors="tools.colors.value" :modes="tools.modes.value" :actions="tools.actions.value"
+          :limited="rules.colors.length > 0"
           class="phone-landscape:col-start-1 phone-landscape:row-span-full phone-landscape:self-center"
-          @selectMode="tools.selectMode" />
+          @selectMode="tools.selectMode" @clear="tools.clearCanvas" />
       </div>
 
       <ChatPanel

@@ -91,9 +91,11 @@ const menuItems = computed(() => [
     </p>
 
     <div class="ms-auto flex items-center gap-2">
-      <UBadge
-        v-if="!connected && state" color="error" variant="solid" size="lg" icon="i-lucide-wifi-off"
-        :label="$t('header.offline')" />
+      <div role="status">
+        <UBadge
+          v-if="!connected && state" color="error" variant="solid" size="lg" icon="i-lucide-wifi-off"
+          :label="$t('header.offline')" />
+      </div>
 
       <div class="max-lg:hidden flex flex-wrap items-center gap-2">
         <UTooltip
@@ -114,12 +116,12 @@ const menuItems = computed(() => [
         <UTooltip v-if="canFullscreen" :text="fullscreenLabel">
           <UButton
             square variant="outline" color="neutral" size="lg" :icon="fullscreenIcon"
-            :aria-label="fullscreenLabel" :aria-pressed="isFullscreen" @click="toggleFullscreen()" />
+            :aria-label="$t('fullscreen.enter')" :aria-pressed="isFullscreen" @click="toggleFullscreen()" />
         </UTooltip>
         <UButton
           square variant="outline" color="neutral" size="lg"
           :icon="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
-          :aria-label="muted ? $t('sound.unmute') : $t('sound.mute')" :aria-pressed="muted"
+          :aria-label="$t('sound.mute')" :aria-pressed="muted"
           @click="muted = !muted" />
         <UColorModeButton size="lg" variant="outline" />
       </div>

@@ -107,17 +107,17 @@
 /* A player's name in their chosen colour (`--name`), darkened or lightened just enough to read on paper. */
 @utility name-ink {
   color: var(--name);
-  color: oklch(from var(--name) min(l, 0.55) c h);
+  color: oklch(from var(--name) min(l, 0.48) c h);
 
   @variant dark {
-    color: oklch(from var(--name) max(l, 0.78) c h);
+    color: oklch(from var(--name) max(l, 0.82) c h);
   }
 }
 
 /* As `name-ink`, on a light fill in both themes. */
 @utility name-ink-fixed {
   color: var(--name);
-  color: oklch(from var(--name) min(l, 0.55) c h);
+  color: oklch(from var(--name) min(l, 0.43) c h);
 }
 
 /* Shantell Sans' informal and bounce axes. */
@@ -141,8 +141,8 @@
   --ui-primary: var(--ui-color-primary-700);
   --ui-secondary: var(--ui-color-secondary-400);
   --ui-success: var(--ui-color-success-700);
-  --ui-warning: var(--ui-color-warning-700);
-  --ui-error: var(--ui-color-error-600);
+  --ui-warning: var(--ui-color-warning-800);
+  --ui-error: var(--ui-color-error-700);
 
   --ui-text-dimmed: var(--ui-color-neutral-600);
   --ui-text-muted: var(--ui-color-neutral-600);
@@ -175,7 +175,7 @@
   --ui-secondary: var(--ui-color-secondary-400);
   --ui-success: var(--ui-color-success-400);
   --ui-warning: var(--ui-color-warning-400);
-  --ui-error: var(--ui-color-error-400);
+  --ui-error: var(--ui-color-error-300);
 
   --ui-text-dimmed: var(--ui-color-neutral-400);
   --ui-text-muted: var(--ui-color-neutral-300);

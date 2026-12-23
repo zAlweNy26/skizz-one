@@ -50,7 +50,7 @@ function senderClass(entry: ChatEntry & { system: false }) {
 }
 
 function rowClass(entry: ChatEntry, index: number) {
-  if (!entry.system && entry.private) return 'bg-success/12'
+  if (!entry.system && entry.private) return 'bg-success/10'
   return index % 2 ? 'bg-elevated' : ''
 }
 
@@ -59,11 +59,10 @@ const MAX_ROWS = 200
 
 const shown = computed(() => {
   const start = Math.max(0, props.entries.length - MAX_ROWS)
-  const list = props.entries.slice(start).map((entry, offset) => {
+  return props.entries.slice(start).map((entry, offset) => {
     const index = start + offset
     return { entry, index, class: rowClass(entry, index) }
   })
-  return isDesktop.value ? list : list.reverse()
 })
 
 const log = useTemplateRef<HTMLElement>('log')
@@ -90,32 +89,35 @@ function submit() {
     <UInput
       v-model="draft" class="w-full lg:order-last" size="lg"
       autocomplete="off" enterkeyhint="send"
-      :placeholder="$t(placeholder)"
+      :placeholder="$t(placeholder)" :aria-label="$t('chat.input')"
       :color="channel === 'private' ? 'success' : 'primary'"
       :highlight="channel === 'private'"
       :icon="channelIcon"
       @keyup.enter="submit" />
     <div
-      ref="log" class="overflow-y-auto overscroll-contain grow min-h-0 flex flex-col gap-0.5 text-sm pe-1"
+      ref="log" class="overflow-y-auto overscroll-contain grow min-h-0 text-sm pe-1"
       role="log">
-      <div
-        v-for="row in shown" :key="row.index" v-memo="[row.class, locale]"
-        class="flex items-start gap-2 px-2 py-1 rounded-sketch" :class="row.class">
-        <p v-if="row.entry.system" class="font-display font-semibold" :class="LEVEL_CLASS[row.entry.level]">
-          {{ $t(`log.${row.entry.key}`, row.entry.params ?? {}) }}
-        </p>
-        <p v-else class="min-w-0 break-words">
-          <UIcon
-            v-if="row.entry.private" name="i-lucide-lock" class="size-3.5 me-1 align-middle text-success"
-            :aria-label="$t('chat.private')" />
-          <span
-            class="font-bold" :class="senderClass(row.entry)"
-            :style="{ '--name': row.entry.color }">
-            {{ row.entry.sender }}
-          </span>
-          <span class="text-muted">: </span>
-          <span>{{ row.entry.text }}</span>
-        </p>
+      <div class="flex flex-col-reverse gap-0.5 lg:flex-col">
+        <div
+          v-for="row in shown" :key="row.index" v-memo="[row.class, locale]"
+          class="flex items-start gap-2 px-2 py-1 rounded-sketch" :class="row.class">
+          <p v-if="row.entry.system" class="font-display font-semibold" :class="LEVEL_CLASS[row.entry.level]">
+            {{ $t(`log.${row.entry.key}`, row.entry.params ?? {}) }}
+          </p>
+          <p v-else class="relative min-w-0 break-words">
+            <template v-if="row.entry.private">
+              <UIcon name="i-lucide-lock" class="size-3.5 me-1 align-middle text-success" />
+              <span class="sr-only">{{ $t('chat.private') }}</span>
+            </template>
+            <span
+              class="font-bold" :class="senderClass(row.entry)"
+              :style="{ '--name': row.entry.color }">
+              {{ row.entry.sender }}
+            </span>
+            <span class="text-muted">: </span>
+            <span>{{ row.entry.text }}</span>
+          </p>
+        </div>
       </div>
     </div>
   </SketchFrame>

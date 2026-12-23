@@ -12,7 +12,10 @@
     "hint": "Parola da indovinare",
     "blank": "vuota",
     "roundShort": "{round}/{total}",
-    "menu": "Menu della partita"
+    "menu": "Menu della partita",
+    "lowTime": "Mancano 10 secondi",
+    "secondsLeft": "{n} secondo rimasto | {n} secondi rimasti",
+    "skip": "Vai al contenuto"
   },
   "share": {
     "title": "Link della partita copiato",
@@ -88,7 +91,18 @@
       "clear": "Pulisci la tela"
     },
     "brush": "Colore e dimensione del pennello",
-    "download": "Scarica il disegno"
+    "download": "Scarica il disegno",
+    "area": "Tela da disegno",
+    "keys": "Le frecce muovono il cursore. Spazio o Invio inizia e finisce una linea. Esc la annulla.",
+    "stroke": {
+      "started": "Linea iniziata",
+      "ended": "Linea finita",
+      "dropped": "Linea annullata"
+    },
+    "clear": {
+      "title": "Pulire la tela?",
+      "description": "Il disegno sparisce per tutti."
+    }
   },
   "chat": {
     "guessPlaceholder": "Scrivi qui la tua risposta...",
@@ -96,7 +110,8 @@
     "privatePlaceholder": "Chat segreta per chi sa la parola",
     "pausedPlaceholder": "Partita in pausa — chatta pure, le risposte aspettano",
     "private": "Messaggio privato",
-    "title": "Chat"
+    "title": "Chat",
+    "input": "La tua risposta o il tuo messaggio"
   },
   "players": {
     "points": "{n} punto | {n} punti",
@@ -203,7 +218,8 @@
   "finished": {
     "title": "Partita finita — un'altra?",
     "winner": "Vince {name}!",
-    "youWin": "Hai vinto!"
+    "youWin": "Hai vinto!",
+    "results": "Risultati"
   },
   "reactions": {
     "label": "Valuta il disegno",

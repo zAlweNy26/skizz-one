@@ -29,12 +29,15 @@ const winnerTitle = computed(() => {
 </script>
 
 <template>
+  <p class="sr-only" role="status">
+    {{ paused ? $t('pause.overlay') : '' }}
+  </p>
   <div
     v-if="paused"
     class="absolute inset-0 z-10 grid place-content-center justify-items-center gap-2
       bg-default/80 backdrop-blur-sm">
     <UIcon name="i-lucide-pause" class="size-12 text-warning" />
-    <p class="font-display font-bold text-2xl">
+    <p class="font-display font-bold text-2xl" aria-hidden="true">
       {{ $t('pause.overlay') }}
     </p>
   </div>
@@ -48,7 +51,8 @@ const winnerTitle = computed(() => {
   <div
     v-else-if="phase === 'finished'"
     class="absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-1.5 p-2 overflow-y-auto
-      bg-default/90 lg:gap-5 lg:p-3">
+      bg-default/90 -outline-offset-4 lg:gap-5 lg:p-3"
+    role="region" :aria-label="$t('finished.results')" tabindex="0">
     <p class="pop-in font-bouncy font-bold text-xl text-center lg:text-4xl">
       {{ winnerTitle }}
     </p>
