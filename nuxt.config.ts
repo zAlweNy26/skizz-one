@@ -89,7 +89,9 @@ export default defineNuxtConfig({
     serverBundle: false,
     fallbackToApi: false,
     clientBundle: {
-      scan: { globInclude: ['**/*.{vue,md}', 'app/**/*.ts'] },
+      scan: {
+        globInclude: ['**/*.{vue,md}', 'app/**/*.ts'],
+      },
     },
   },
 
@@ -159,14 +161,21 @@ export default defineNuxtConfig({
     headers: {
       crossOriginEmbedderPolicy: false,
       referrerPolicy: 'strict-origin-when-cross-origin',
-      permissionsPolicy: { fullscreen: ['self'] },
+      permissionsPolicy: {
+        fullscreen: ['self'],
+      },
       strictTransportSecurity: { maxAge: 31536000, includeSubdomains: false },
       contentSecurityPolicy: {
         'default-src': ['\'self\''],
         'script-src': ['\'self\'', '\'nonce-{{nonce}}\'', '\'wasm-unsafe-eval\''],
         'style-src': ['\'self\'', '\'unsafe-inline\'', 'https://fonts.googleapis.com'],
         'font-src': ['\'self\'', 'https://fonts.gstatic.com'],
-        'img-src': ['\'self\'', 'data:', 'blob:', 'https://api.dicebear.com'],
+        'img-src': [
+          '\'self\'',
+          'data:',
+          'blob:',
+          'https://api.dicebear.com',
+        ],
         'connect-src': ['\'self\''],
         'media-src': ['\'self\''],
         'worker-src': ['\'self\''],
@@ -180,8 +189,18 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'en',
     locales: [
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-      { code: 'it', language: 'it-IT', name: 'Italiano', file: 'it.json' },
+      {
+        code: 'en',
+        language: 'en-US',
+        name: 'English',
+        file: 'en.json',
+      },
+      {
+        code: 'it',
+        language: 'it-IT',
+        name: 'Italiano',
+        file: 'it.json',
+      },
     ],
     detectBrowserLanguage: {
       useCookie: true,
@@ -203,12 +222,25 @@ export default defineNuxtConfig({
       icons: [
         { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-        { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        {
+          src: '/icon-maskable-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
       ],
     },
-    workbox: {
+    additionalManifestEntries: [
+      {
+        url: '/',
+        // Fixed under Vitest: a value that changes on every run would empty its module cache each time.
+        revision: process.env.VITEST
+          ? 'test'
+          : Date.now().toString(),
+      },
+    ],
+    generateSW: {
       navigateFallback: '/',
-      additionalManifestEntries: [{ url: '/', revision: Date.now().toString() }],
       navigateFallbackDenylist: [/^\/parties\//],
       globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,mp3}'],
       globIgnores: ['og-image.png'],
@@ -221,14 +253,22 @@ export default defineNuxtConfig({
         {
           urlPattern: /^https:\/\/api\.dicebear\.com\/.*/,
           handler: 'CacheFirst',
-          options: { cacheName: 'avatars', expiration: { maxEntries: 200 }, cacheableResponse: { statuses: [0, 200] } },
+          options: {
+            cacheName: 'avatars',
+            expiration: { maxEntries: 200 },
+            cacheableResponse: {
+              statuses: [0, 200],
+            },
+          },
         },
       ],
     },
   },
 
   vite: {
-    plugins: [voidPlugin()],
+    plugins: [
+      voidPlugin(),
+    ],
     optimizeDeps: {
       include: [
         '@unhead/schema-org/vue',
